@@ -1,38 +1,52 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class Damage : MonoBehaviour
 {
     public int damage = 10;
     public float cooldown = 1f;
-    private float nextAttackTime;
-    // For the skeleton attack animation
     [SerializeField] private Animator animator;
+    // Time required for the next attack
+    private float nextAttackTime;
 
-    private void OnTriggerEnter(Collider other) 
+    // At the beginning of script initialization
+    private void Awake()
     {
-        Debug.Log("THE PLAYER HAS BEEN HIT!");
-        PlayerHealth playerScript = other.GetComponentInParent<PlayerHealth>();
+        // Safe guard for the animator if its null
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+    }
 
-        if (playerScript != null && Time.time >= nextAttackTime)
+    // Trigger that is running as long as the skeleton collides with something
+    private void OnTriggerStay(Collider other)
+    {
+        // Assume the player will be this other component
+        var player = other.GetComponentInParent<PlayerHealth>();
+        // Unless they are null, then end the trigger
+        if (player == null) return;
+
+        // Loop the attack animation, which is set to loop in the animator 
+        animator.SetBool("isAttacking", true);
+
+        // Delay the attack by a few seconds, modifiable
+        if (Time.time >= nextAttackTime)
         {
-            animator.SetBool("isAttacking", true);
-            playerScript.TakeDamage(damage);
+            player.TakeDamage(damage);
             nextAttackTime = Time.time + cooldown;
         }
-        else
+    }
+
+    // Once the player leaves the trigger exit, the skeleton stops attacking and begins marching forward
+    private void OnTriggerExit(Collider other)
+    {
+        // If the player's health component is not null, keep attacking
+        if (other.GetComponentInParent<PlayerHealth>() != null)
             animator.SetBool("isAttacking", false);
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    // Update player's walking animation as they move
+    private void Update()
     {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+        animator.SetBool("isWalking", transform.hasChanged);
+        transform.hasChanged = false;
     }
 }

@@ -1428,7 +1428,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Damage
   damage: 10
-  cooldown: 1
+  cooldown: 2
   animator: {fileID: 1648986634}
 --- !u!136 &1229047931
 CapsuleCollider:
@@ -1460,7 +1460,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1229047924}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 223c04f7d06bddd4a970ebf47b56834d, type: 3}
   m_Name: 
