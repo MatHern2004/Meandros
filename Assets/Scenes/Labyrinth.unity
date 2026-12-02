@@ -1266,11 +1266,9 @@ GameObject:
   - component: {fileID: 1229047926}
   - component: {fileID: 1229047925}
   - component: {fileID: 1229047929}
-<<<<<<< Updated upstream
   - component: {fileID: 1229047930}
   - component: {fileID: 1229047931}
-=======
->>>>>>> Stashed changes
+  - component: {fileID: 1229047932}
   m_Layer: 0
   m_Name: SkeletonEnemy
   m_TagString: Untagged
@@ -1379,7 +1377,6 @@ Transform:
   - {fileID: 802870914}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-<<<<<<< Updated upstream
 --- !u!54 &1229047929
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1408,9 +1405,6 @@ Rigidbody:
   m_Constraints: 0
   m_CollisionDetection: 0
 --- !u!114 &1229047930
-=======
---- !u!114 &1229047929
->>>>>>> Stashed changes
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1419,7 +1413,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 1229047924}
   m_Enabled: 1
   m_EditorHideFlags: 0
-<<<<<<< Updated upstream
   m_Script: {fileID: 11500000, guid: 638b5226fe479214eb36d3ff188de081, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Damage
@@ -1448,12 +1441,19 @@ CapsuleCollider:
   m_Height: 1
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
-=======
+--- !u!114 &1229047932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1229047924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 223c04f7d06bddd4a970ebf47b56834d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkeletonAnimation
   animator: {fileID: 1648986634}
->>>>>>> Stashed changes
 --- !u!1 &1229218223
 GameObject:
   m_ObjectHideFlags: 0
