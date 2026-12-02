@@ -13,7 +13,10 @@ public class SkeletonAnimation : MonoBehaviour
     {
         // If the model itself ever moves in any direction, play the walking animation
         if (transform.hasChanged)
+        {
             animator.SetBool("isWalking", true);
+            transform.hasChanged = false;
+        }
         else
             animator.SetBool("isWalking", false);
     }

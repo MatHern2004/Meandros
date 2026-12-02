@@ -11,14 +11,12 @@ public class Damage : MonoBehaviour
 
     private void OnTriggerEnter(Collider other) 
     {
-        Debug.Log("It touched something");
         Debug.Log("THE PLAYER HAS BEEN HIT!");
         PlayerHealth playerScript = other.GetComponentInParent<PlayerHealth>();
 
         if (playerScript != null && Time.time >= nextAttackTime)
         {
             animator.SetBool("isAttacking", true);
-            Debug.Log("NOW WE WAIT!");
             playerScript.TakeDamage(damage);
             nextAttackTime = Time.time + cooldown;
         }
