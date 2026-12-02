@@ -262,6 +262,7 @@ MonoBehaviour:
   criticalDamage: {fileID: 0}
   smallHeal: {fileID: 0}
   bigHeal: {fileID: 0}
+  hud: {fileID: 0}
 --- !u!1 &7890324530949630593
 GameObject:
   m_ObjectHideFlags: 0

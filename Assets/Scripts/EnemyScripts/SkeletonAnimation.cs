@@ -5,6 +5,8 @@ public class SkeletonAnimation : MonoBehaviour
 
     // Class to used for animator
     [SerializeField] private Animator animator;
+    // Transform that lets the skeleton know its reached its target
+    [SerializeField] private Transform target;
 
     // Update is called once per frame
     void Update()
