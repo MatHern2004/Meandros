@@ -28,6 +28,8 @@ public class PlayerHealth : MonoBehaviour
     // Audio for healing from a large item
     [SerializeField] private AudioClip bigHeal;
 
+    [SerializeField] private PlayerHUDController hud;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -41,9 +43,14 @@ public class PlayerHealth : MonoBehaviour
     }
 
     // Function used for when the player takes damage
-    void TakeDamage()
+    public void TakeDamage(int damage)
     {
+        Health -= damage;
         
+        //DELETE ME
+        Debug.Log("Player took " + damage + " damage.");
+
+        hud.UpdateHealth(Health, 100f);
     }
 
     // Function used for when the player heals themselves
