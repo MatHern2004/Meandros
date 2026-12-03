@@ -1279,7 +1279,6 @@ GameObject:
   - component: {fileID: 1229047929}
   - component: {fileID: 1229047930}
   - component: {fileID: 1229047931}
-  - component: {fileID: 1229047932}
   m_Layer: 0
   m_Name: SkeletonEnemy
   m_TagString: Untagged
@@ -1428,8 +1427,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Damage
   damage: 10
-  cooldown: 2
+  cooldown: 1.5
   animator: {fileID: 1648986634}
+  footSteps:
+  - {fileID: 8300000, guid: c7c8c4efb4ef31848968864ed1c2ed5f, type: 3}
+  - {fileID: 8300000, guid: adac6e2784684ff43b12180ff425a228, type: 3}
+  - {fileID: 8300000, guid: d55b36fa8fcb76947bdaac3d77539f7a, type: 3}
+  - {fileID: 8300000, guid: 69c8bef3461c8194c827e0957365b0a9, type: 3}
+  swordSwing: {fileID: 8300000, guid: 9a8525dea5886464baf476b290c8fa36, type: 3}
+  laugh: {fileID: 8300000, guid: d6f7bd307c143c14f992e0586b2da6f0, type: 3}
 --- !u!136 &1229047931
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1453,20 +1459,6 @@ CapsuleCollider:
   m_Height: 1
   m_Direction: 2
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &1229047932
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1229047924}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 223c04f7d06bddd4a970ebf47b56834d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SkeletonAnimation
-  animator: {fileID: 1648986634}
-  target: {fileID: 400000, guid: 441e67a4721e749f0bca9581956f2729, type: 3}
 --- !u!1 &1229218223
 GameObject:
   m_ObjectHideFlags: 0
