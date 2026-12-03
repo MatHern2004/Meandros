@@ -21,6 +21,8 @@ public class PlayerHealth : MonoBehaviour
 
     // Audio for Damage
     [SerializeField] private AudioClip[] hurtSounds;
+    // Audio for Sword Hit
+    [SerializeField] private AudioClip swordHit;
     // Audio for Critical Damage
     [SerializeField] private AudioClip criticalDamage;
     // Audio for healing from a small item
@@ -46,9 +48,9 @@ public class PlayerHealth : MonoBehaviour
     public void TakeDamage(int damage)
     {
         Health -= damage;
-        
-        //DELETE ME
-        Debug.Log("Player took " + damage + " damage.");
+
+        AudioManager.instance.PlaySoundEffecsClip(swordHit, transform, 1);
+        AudioManager.instance.PlayRandomSoundEffecsClip(hurtSounds, transform, 1);
 
         hud.UpdateHealth(Health, 100f);
     }

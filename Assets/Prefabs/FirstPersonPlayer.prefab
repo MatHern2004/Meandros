@@ -258,8 +258,14 @@ MonoBehaviour:
   smallHealing: 25
   nomralHealing: 50
   largeHealing: 75
-  hurtSounds: []
-  criticalDamage: {fileID: 0}
+  hurtSounds:
+  - {fileID: 8300000, guid: 6b27f9a984f9dc940aee660fd29c719a, type: 3}
+  - {fileID: 8300000, guid: d669ec3b19e14b640add152f4224f6f3, type: 3}
+  - {fileID: 8300000, guid: c89be074a9bfab3489e0e3ea202e458a, type: 3}
+  - {fileID: 8300000, guid: f009337174b41174bae604ce0a53ad79, type: 3}
+  - {fileID: 8300000, guid: c86c8bfef1b9f0547b4a365d62ff7734, type: 3}
+  swordHit: {fileID: 8300000, guid: edc24868a93088546aa25fa76ecbdb0c, type: 3}
+  criticalDamage: {fileID: 8300000, guid: 9ed2890396f7e934ab6b334c9c4fa0c3, type: 3}
   smallHeal: {fileID: 0}
   bigHeal: {fileID: 0}
   hud: {fileID: 0}
