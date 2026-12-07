@@ -5,7 +5,7 @@ using UnityEngine;
 [Flags]
 public enum Walls : byte { None = 0, North = 1, East = 2, South = 4, West = 8, All = 15 }
 
-public enum RoomType { Normal, Start, Treasure, Shop, Boss }
+public enum RoomType { Normal, Start, Treasure, Shop, Boss, Hallway }
 
 /// Direction helpers. Index order is always N, E, S, W.
 /// Grid +Y maps to world +Z (north), grid +X maps to world +X (east).
@@ -26,6 +26,7 @@ public class MazeCell
     public RoomType Type = RoomType.Normal;
     public int DistanceFromStart = -1;
     public bool Visited; // used only during carving
+    public bool IsHallway => Type == RoomType.Hallway;
 
     public int OpenCount
     {
@@ -39,6 +40,14 @@ public class MazeCell
     public bool IsDeadEnd => OpenCount == 1;
 }
 
+public class HallwayInfo
+{
+    public List<Vector2Int> Cells = new List<Vector2Int>(); // ordered from end A to end B
+    public int Dir;                                         // direction index from A toward B
+    public Vector2Int OuterA;                               // normal cell just outside end A
+    public Vector2Int OuterB;                               // normal cell just outside end B
+}
+
 /// Pure data (no Unity objects), so it is easy to hand to A*, enemy spawners, UI minimap, etc.
 public class MazeData
 {
@@ -47,6 +56,7 @@ public class MazeData
     public Vector2Int Start;
     public Vector2Int BossCell;
     public int MaxDistance;
+    public readonly List<HallwayInfo> Hallways = new List<HallwayInfo>();
 
     public MazeData(int width, int height)
     {
@@ -137,6 +147,36 @@ public class MazeData
         return path;
     }
 
+    // True if p is within 'buffer' distance of any hallway cell
+    public bool IsNearHallway(Vector2Int p, int buffer)
+    {
+        foreach (var h in Hallways)
+            foreach (var c in h.Cells)
+             if (Mathf.Abs(c.x - p.x) + Mathf.Abs(c.y - p.y) <= buffer) return true; 
+        return false;
+    }
+
+    //Every non-hallway cell can be reached from the start without entering a hallway. This guarantees a hallway isn't the only way to the boss
+    public bool AllReachableWithoutHallways()
+    {
+        var seen = new HashSet<Vector2Int>();
+        var queue = new Queue<Vector2Int>();
+        queue.Enqueue(Start);
+        while (queue.Count > 0)
+        {
+            var cur = queue.Dequeue();
+            foreach (var n in OpenNeighbors(cur))
+            {
+                if (Get(n).IsHallway || !seen.Add(n)) continue;
+                queue.Enqueue(n);
+            }
+        }
+        int total = 0;
+        foreach (var c in AllCells()) if (!c.IsHallway) total++;
+        return seen.Count == total;
+    }
+
+
     /// Normal cells far enough from the start, for enemy spawning.
     public List<Vector2Int> GetSpawnCandidates(int minDistanceFromStart)
     {
@@ -166,6 +206,7 @@ public class MazeData
                     case RoomType.Boss:     sb.Append("B "); break;
                     case RoomType.Shop:     sb.Append("$ "); break;
                     case RoomType.Treasure: sb.Append("T "); break;
+                    case RoomType.Hallway: sb.Append("= "); break;
                     default:                sb.Append(". "); break;
                 }
             }

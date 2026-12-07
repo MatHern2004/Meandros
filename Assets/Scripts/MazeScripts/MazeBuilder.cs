@@ -63,6 +63,9 @@ public class MazeBuilder : MonoBehaviour
     public int CurrentSeed { get; private set; }
     public bool IsBuilt { get; private set; }
 
+
+    public IReadOnlyList<MazeHallway> Hallways => hallways;
+    readonly List<MazeHallway> hallways = new List<MazeHallway>();
     /// Fires after the maze AND all spawn points exist (also fires again on every regenerate).
     public event System.Action<MazeBuilder> MazeBuilt;
 
@@ -97,6 +100,7 @@ public class MazeBuilder : MonoBehaviour
 
         MeasurePieces();
         Build();
+        DressRooms(seed);
         CreateSpawnPoints(MazeSpawnPlanner.Plan(Data, settings, seed));
         SpawnPlayer();
 
@@ -142,6 +146,7 @@ public class MazeBuilder : MonoBehaviour
 
     void MeasurePieces()
     {
+        fitCache.Clear();
         wallFit = wallPrefab != null ? Measure(wallPrefab, true) : null;
         pillarFit = pillarPrefab != null ? Measure(pillarPrefab, false) : null;
         floorFit = floorPrefab != null ? Measure(floorPrefab, false) : null;
@@ -160,16 +165,22 @@ public class MazeBuilder : MonoBehaviour
     Fitted Measure(GameObject prefab, bool alignLongSideToX)
     {
         var tmp = Instantiate(prefab, Vector3.zero, Quaternion.identity);
-        var renderers = tmp.GetComponentsInChildren<MeshRenderer>();
-        if (renderers.Length == 0)
+
+        Bounds b = default(Bounds);
+        bool found = false;
+        foreach (var r in tmp.GetComponentsInChildren<Renderer>())
         {
-            DestroyImmediate(tmp);
-            Debug.LogWarning($"{prefab.name} has no MeshRenderer, using cubes instead.");
+            if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue; // skip particles, trails
+            if (!found) { b = r.bounds; found = true; } else b.Encapsulate(r.bounds);
+        }
+
+        DestroyImmediate(tmp);
+        if (!found)
+        {
+            Debug.LogWarning($"{prefab.name} has no mesh renderer, so it is placed without auto-fitting.");
             return null;
         }
-        Bounds b = renderers[0].bounds;
-        for (int i = 1; i < renderers.Length; i++) b.Encapsulate(renderers[i].bounds);
-        DestroyImmediate(tmp);
+
 
         var f = new Fitted { Prefab = prefab, HasCollider = prefab.GetComponentInChildren<Collider>(true) != null };
         Vector3 size = b.size, center = b.center;
@@ -401,28 +412,81 @@ public class MazeBuilder : MonoBehaviour
 
     void DressRooms(int seed)
     {
-        if (roomDressings == null || roomDressings.Count == 0) return;
+        if (roomDressings == null || roomDressings.Count == 0) {
+            Debug.Log("Room dressing: the Room Dressings list on MazeBuilder is empty, so no props were placed.");
+            return;
+            }
         var rng = new System.Random(seed ^ 0xD3E55); // own random stream: never changes the maze layout
         var root = new GameObject("RoomProps").transform;
         root.SetParent(transform, false);
 
+        foreach (var d in roomDressings)
+        {
+            var names = new List<string>();
+            if (d.props != null)
+                foreach (var pr in d.props) names.Add(pr.prefab != null ? pr.prefab.name : "NULL PREFAB");
+            Debug.Log($"Dressing entry '{d.type}': {names.Count} prop(s) [{string.Join(", ", names)}]");
+        }
+
+        var placed = new Dictionary<RoomType, int>();
+        var roomCount = new Dictionary<RoomType, int>();
+
         foreach (var cell in Data.AllCells())
         {
             if (cell.Type == RoomType.Normal) continue;
+
+            int rooms;
+            roomCount.TryGetValue(cell.Type, out rooms); 
+            roomCount[cell.Type] = rooms + 1;
+
             foreach (var dressing in roomDressings)
             {
-                if (dressing.type != cell.Type) continue;
-                foreach (var prop in dressing.props)
-                    if (prop.prefab != null) PlaceProp(prop, cell, root, rng);
+                if (dressing.type != cell.Type || dressing.props == null) continue;
+                foreach (var prop in dressing.props) {
+                    if (prop.prefab == null) continue;
+                    int n = PlaceProp(prop, cell, root, rng);
+                    int have; 
+                    placed.TryGetValue(cell.Type, out have); 
+                    placed[cell.Type] = have + n;
+                }
             }
         }
+
+        var sb = new System.Text.StringBuilder("Room dressing: ");
+        foreach (var kv in roomCount)
+        {
+            int n;
+            placed.TryGetValue(kv.Key, out n);
+            sb.Append($"{kv.Key} rooms {kv.Value} -> {n} props placed.");
+        }
+        Debug.Log(sb.ToString());
+
+        foreach (var d in roomDressings)
+        {
+            if (d.props == null || d.props.Count == 0)
+            {
+                Debug.LogWarning($"Room dressing for {d.type} has no props in its list.");
+            } else
+            {
+                foreach (var pr in d.props)
+                {
+                    if (pr.prefab == null) Debug.LogWarning($"A {d.type} dressing entry has no prefab assigned.");
+                }
+            }
+        }
+
+
+        
     }
 
     static KeyValuePair<Vector3, Quaternion> Spot(Vector3 p, Quaternion r) =>
         new KeyValuePair<Vector3, Quaternion>(p, r);
 
-    void PlaceProp(DressingProp prop, MazeCell cell, Transform parent, System.Random rng)
+    int PlaceProp(DressingProp prop, MazeCell cell, Transform parent, System.Random rng)
     {
+        int count = Mathf.Max(1, prop.count);
+        float scale = prop.scale > 0.01f ? prop.scale : 1f;
+
         Vector3 center = CellToWorld(cell.Pos);
         float half = cellSize * 0.5f;
         var spots = new List<KeyValuePair<Vector3, Quaternion>>();
@@ -468,15 +532,16 @@ public class MazeBuilder : MonoBehaviour
         int n = (prop.anchor == PropAnchor.Scatter || prop.anchor == PropAnchor.Center)
             ? spots.Count : Mathf.Min(prop.count, spots.Count);
 
+        Fitted fit = GetFit(prop.prefab);
         for (int i = 0; i < n; i++)
         {
             Quaternion rot = spots[i].Value * Quaternion.Euler(0f, prop.yawOffset, 0f);
-            Fitted fit = GetFit(prop.prefab);
             GameObject go = fit != null
                 ? PlaceFitted(fit, prop.prefab.name, spots[i].Key, rot.eulerAngles.y, Vector3.one * prop.scale)
                 : Instantiate(prop.prefab, spots[i].Key, rot);
             go.transform.SetParent(parent); // keeps world position
         }
+        return n;
     }
 
     /// Auto-centered, sitting on the floor, collider added if missing (same fitting as walls).
@@ -507,20 +572,44 @@ public class MazeBuilder : MonoBehaviour
     {
         Color c = RoomColor(type);
         float size = cellSize * (type == RoomType.Boss ? 0.85f : 0.6f);
-        Material baseMat = floorMaterial != null ? floorMaterial : floor.GetComponent<Renderer>().sharedMaterial;
+        Material template = floorMaterial != null ? floorMaterial : floor.GetComponent<Renderer>().sharedMaterial;
 
         var frame = Cube("RoomMarker", center + Vector3.up * 0.015f, new Vector3(size, 0.03f, size), null);
-        var glow = new Material(baseMat);
-        glow.color = c;
-        glow.EnableKeyword("_EMISSION");
-        glow.SetColor("_EmissionColor", c * markerGlow);
-        frame.GetComponent<Renderer>().sharedMaterial = glow;
+        frame.GetComponent<Renderer>().sharedMaterial = FlatMaterial(template, c, c * markerGlow);
 
-        var inner = Cube("RoomMarkerInner", center + Vector3.up * 0.02f, new Vector3(size * 0.82f, 0.04f, size * 0.82f), baseMat);
+        var inner = Cube("RoomMarkerInner", center + Vector3.up * 0.02f, new Vector3(size * 0.82f, 0.04f, size * 0.82f), null);
+        inner.GetComponent<Renderer>().sharedMaterial =
+            FlatMaterial(template, Color.Lerp(Color.black, c, 0.12f), Color.black);
 
         RemoveCollider(frame);
         RemoveCollider(inner);
+    }
 
+    static Material FlatMaterial(Material template, Color albedo, Color emission)
+    {
+        var m = new Material(template);
+        if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", null);
+        if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", null);
+        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", albedo);
+        if (m.HasProperty("_Color")) m.SetColor("_Color", albedo);
+        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0f);
+        if (m.HasProperty("_SpecularHighlights")) m.SetFloat("_SpecularHighlights", 0f);
+        if (m.HasProperty("_EnvironmentReflections")) m.SetFloat("_EnvironmentReflections", 0f);
+        m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+        m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+
+        if (emission.maxColorComponent > 0.001f)
+        {
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", emission);
+        }
+        else
+        {
+            m.DisableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", Color.black);
+        }
+        return m;
     }
 
     static void RemoveCollider(GameObject go)

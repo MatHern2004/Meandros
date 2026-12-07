@@ -376,12 +376,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MazeBuilder
   settings: {fileID: 11400000, guid: f2e45f208b920d74096705e4445e20e8, type: 2}
-  cellSize: 4
+  cellSize: 6
   buildCeiling: 0
   fallbackWallHeight: 3
   fallbackWallThickness: 0.4
-  wallPrefab: {fileID: 919132149155446097, guid: d72dcefc7c2f6544daebb3cafbe0f3a8, type: 3}
-  pillarPrefab: {fileID: 919132149155446097, guid: 97ac0499775bc7a46a80f2ecb723e447, type: 3}
+  wallPrefab: {fileID: 6842723465855073847, guid: 96c21af366c0d0f468abf2aa906c6b5f, type: 3}
+  pillarPrefab: {fileID: 7298258827638587986, guid: 4a76b9026c9ab4f4bb316f9ce2680fb0, type: 3}
   floorPrefab: {fileID: 919132149155446097, guid: 15a7cb02c03877b448bd2b155732eec0, type: 3}
   floorDebrisPrefabs:
   - {fileID: 919132149155446097, guid: eb3efcd4c74542b409789d75ec28a7f4, type: 3}
@@ -391,21 +391,21 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: 6985e199186b53240ac8be184b59946a, type: 3}
   - {fileID: 919132149155446097, guid: fb60689a84f20da438bbbf0b086fc369, type: 3}
   - {fileID: 919132149155446097, guid: 84c9877eeddc428498ed212a88740b91, type: 3}
-  debrisSpawnChance: 0.3
+  debrisSpawnChance: 0.35
   torchPrefab: {fileID: 6399623630630789479, guid: 8ed289e27f4539445b76827aa39e73fc, type: 3}
   floorMaterial: {fileID: 2100000, guid: 2f400dc7bad9d124cb965988e2e21d8f, type: 2}
   wallMaterial: {fileID: 2100000, guid: 2f400dc7bad9d124cb965988e2e21d8f, type: 2}
-  torchHeight: 1.8
+  torchHeight: 2.4
   torchYawOffset: 0
   addTorchLight: 1
   torchLightRange: 8
-  torchLightIntensity: 3
+  torchLightIntensity: 4
   torchLightColor: {r: 1, g: 0.6, b: 0.25, a: 1}
   spawnRoomLights: 0
   roomLightIntensity: 2
   showRoomMarkers: 1
   markerGlow: 3
-  drawRoomGizmos: 1
+  drawRoomGizmos: 0
   roomDressings:
   - type: 2
     props:
@@ -413,36 +413,28 @@ MonoBehaviour:
       anchor: 1
       count: 2
       yawOffset: 90
-      scale: 1
-      inset: 0
+      scale: 0.6
+      inset: 0.5
     - prefab: {fileID: 919132149155446097, guid: 141ab7b49fe734845bc0152221286a00, type: 3}
       anchor: 0
       count: 1
       yawOffset: 0
-      scale: 1
-      inset: 0
+      scale: 0.6
+      inset: 0.5
   - type: 1
     props:
     - prefab: {fileID: 919132149155446097, guid: ef730b2d395cdd64db267e587f2ce2ca, type: 3}
-      anchor: 1
-      count: 1
-      yawOffset: 90
-      scale: 1
-      inset: 0
-    - prefab: {fileID: 919132149155446097, guid: 51266bf22ecc7e547adb993070e64332, type: 3}
-      anchor: 1
-      count: 1
-      yawOffset: 180
-      scale: 1
-      inset: 0
-    - prefab: {fileID: 919132149155446097, guid: 141ab7b49fe734845bc0152221286a00, type: 3}
       anchor: 0
       count: 1
-      yawOffset: 0
-      scale: 1
-      inset: 0
-  - type: 0
-    props: []
+      yawOffset: 270
+      scale: 0.5
+      inset: 0.4
+    - prefab: {fileID: 919132149155446097, guid: 141ab7b49fe734845bc0152221286a00, type: 3}
+      anchor: 1
+      count: 1
+      yawOffset: 270
+      scale: 0.6
+      inset: 0.5
   playerSpawnHeight: 1
   playerToSpawn: {fileID: 1364930790}
 --- !u!4 &664465682
@@ -657,143 +649,6 @@ Transform:
   - {fileID: 260106251}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1598969822
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1598969825}
-  - component: {fileID: 1598969824}
-  - component: {fileID: 1598969823}
-  - component: {fileID: 1598969826}
-  m_Layer: 0
-  m_Name: Main Camera
-  m_TagString: MainCamera
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!81 &1598969823
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1598969822}
-  m_Enabled: 1
---- !u!20 &1598969824
-Camera:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1598969822}
-  m_Enabled: 1
-  serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
-  m_projectionMatrixMode: 1
-  m_GateFitMode: 2
-  m_FOVAxisMode: 0
-  m_Iso: 200
-  m_ShutterSpeed: 0.005
-  m_Aperture: 16
-  m_FocusDistance: 10
-  m_FocalLength: 50
-  m_BladeCount: 5
-  m_Curvature: {x: 2, y: 11}
-  m_BarrelClipping: 0.25
-  m_Anamorphism: 0
-  m_SensorSize: {x: 36, y: 24}
-  m_LensShift: {x: 0, y: 0}
-  m_NormalizedViewPortRect:
-    serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
-  near clip plane: 0.3
-  far clip plane: 1000
-  field of view: 60
-  orthographic: 0
-  orthographic size: 5
-  m_Depth: -1
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingPath: -1
-  m_TargetTexture: {fileID: 0}
-  m_TargetDisplay: 0
-  m_TargetEye: 3
-  m_HDR: 1
-  m_AllowMSAA: 1
-  m_AllowDynamicResolution: 0
-  m_ForceIntoRT: 0
-  m_OcclusionCulling: 1
-  m_StereoConvergence: 10
-  m_StereoSeparation: 0.022
---- !u!4 &1598969825
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1598969822}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -10}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1598969826
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1598969822}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
-  m_RenderShadows: 1
-  m_RequiresDepthTextureOption: 2
-  m_RequiresOpaqueTextureOption: 2
-  m_CameraType: 0
-  m_Cameras: []
-  m_RendererIndex: -1
-  m_VolumeLayerMask:
-    serializedVersion: 2
-    m_Bits: 1
-  m_VolumeTrigger: {fileID: 0}
-  m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
-  m_Antialiasing: 0
-  m_AntialiasingQuality: 2
-  m_StopNaN: 0
-  m_Dithering: 0
-  m_ClearDepth: 1
-  m_AllowXRRendering: 1
-  m_AllowHDROutput: 1
-  m_UseScreenCoordOverride: 0
-  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
-  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
-  m_RequiresDepthTexture: 0
-  m_RequiresColorTexture: 0
-  m_TaaSettings:
-    m_Quality: 3
-    m_FrameInfluence: 0.1
-    m_JitterScale: 1
-    m_MipBias: 0
-    m_VarianceClampScale: 0.9
-    m_ContrastAdaptiveSharpening: 0
-  m_Version: 2
 --- !u!1001 &1865110951
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -996,7 +851,6 @@ Camera:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1598969825}
   - {fileID: 347911206}
   - {fileID: 664465682}
   - {fileID: 1364930790}
