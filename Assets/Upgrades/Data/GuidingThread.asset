@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   displayName: Guiding Thread
   description: A glowing thread on the floor points toward the exit.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 16ae9575d967ad44f8816f4b66cc70bd, type: 3}
   rarity: 1
   type: 2
   value: 1

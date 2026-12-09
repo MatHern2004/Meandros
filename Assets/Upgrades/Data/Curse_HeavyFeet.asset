@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   displayName: Heavy Feet
   description: -10% movement speed.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9c90506d4d061574f8f7640f3eefcf3e, type: 3}
   rarity: 0
   type: 0
   value: -0.1

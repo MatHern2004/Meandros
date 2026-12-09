@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   displayName: Brittle Bones
   description: -15 max health.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c1785384c1d97a341b94841bec90338d, type: 3}
   rarity: 0
   type: 4
   value: -15

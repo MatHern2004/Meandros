@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   displayName: Lantern
   description: Your light reaches 3m farther. Stacks up to 3.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e9daa6ae39473dc42886f188da9a0664, type: 3}
   rarity: 0
   type: 1
   value: 3

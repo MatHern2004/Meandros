@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   displayName: Sixth Sense
   description: Every few seconds, sense nearby relics through walls.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 65ef2650149f64349bc6617946a9a55c, type: 3}
   rarity: 2
   type: 3
   value: 1

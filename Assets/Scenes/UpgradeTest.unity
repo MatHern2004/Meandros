@@ -607,6 +607,7 @@ GameObject:
   - component: {fileID: 928585651}
   - component: {fileID: 928585650}
   - component: {fileID: 928585649}
+  - component: {fileID: 928585654}
   m_Layer: 0
   m_Name: FirstPersonPlayer
   m_TagString: Player
@@ -724,6 +725,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerUpgrades
   mysteryBoxTable: {fileID: 11400000, guid: 58d07969f52ef804d9fa917c0c5a0ef0, type: 2}
+  mysteryBoxCurseChance: 0.35
 --- !u!114 &928585649
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -814,6 +816,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpeedBoostEffect
   minimumMultiplier: 0.5
+--- !u!114 &928585654
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928585643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 739b927118db2bf40b4ff8ac9bf5daba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BreadcrumbTrailEffect
+  dropDistance: 1
+  teleportDistance: 10
+  heightAboveGround: 0.04
+  feetOffset: 1
+  curseColor: {r: 0.9, g: 0.1, b: 0.1, a: 1}
+  curseFlickerSpeed: 8
+  trailMaterial: {fileID: 2100000, guid: 51f302a331a184a4cad5ae72cfbf5f45, type: 2}
 --- !u!1 &1229218223
 GameObject:
   m_ObjectHideFlags: 0

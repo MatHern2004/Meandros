@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   displayName: Iron Skin
   description: +25 max health. Stacks up to 3.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 182abb3fdfe2f7243911194f93e4fa30, type: 3}
   rarity: 1
   type: 4
   value: 25

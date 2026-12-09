@@ -5,8 +5,11 @@ using UnityEngine;
 // for each stat. Effect scripts (speed, lantern, etc.) read these totals.
 public class PlayerUpgrades : MonoBehaviour
 {
-    // Used by the Mystery Box to give out a random upgrade and curse
+    // Used by the Mystery Box to give out a random upgrade or curse
     [SerializeField] private UpgradeLootTable mysteryBoxTable;
+    // Chance (0 to 1) the Mystery Box gives a curse instead of an upgrade
+    [Range(0f, 1f)]
+    [SerializeField] private float mysteryBoxCurseChance = 0.35f;
 
     // Every upgrade the player has, in the order they picked them up
     private List<UpgradeData> upgrades = new List<UpgradeData>();
@@ -81,9 +84,14 @@ public class PlayerUpgrades : MonoBehaviour
         // Tell the UI so it can show the popup and update the list
         if (UpgradeHUD.Instance != null)
             UpgradeHUD.Instance.ShowUpgrade(upgrade);
+
+        // Reset the breadcrumb trail to match this upgrade
+        BreadcrumbTrailEffect trail = GetComponent<BreadcrumbTrailEffect>();
+        if (trail != null)
+            trail.OnUpgradePicked(upgrade);
     }
 
-    // Mystery Box: one random good upgrade, plus one random curse
+    // Mystery Box: a gamble, either one random upgrade or one random curse
     private void OpenMysteryBox(UpgradeData box)
     {
         // Still show the box itself in the list so the player knows they opened one
@@ -95,12 +103,18 @@ public class PlayerUpgrades : MonoBehaviour
             return;
         }
 
-        UpgradeData reward = mysteryBoxTable.Roll(this);
-        if (reward != null && reward.type != UpgradeType.MysteryBox)
-            Apply(reward);
+        // Roll for an upgrade or a curse
+        UpgradeData result;
+        if (Random.value < mysteryBoxCurseChance)
+            result = mysteryBoxTable.RollCurse();
+        else
+            result = mysteryBoxTable.Roll(this);
 
-        UpgradeData curse = mysteryBoxTable.RollCurse();
-        if (curse != null)
-            Apply(curse);
+        // No upgrades left to give (everything maxed out), so it's a curse
+        if (result == null || result.type == UpgradeType.MysteryBox)
+            result = mysteryBoxTable.RollCurse();
+
+        if (result != null)
+            Apply(result);
     }
 }

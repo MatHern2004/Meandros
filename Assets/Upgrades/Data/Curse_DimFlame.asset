@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   displayName: Dim Flame
   description: Your light reaches 2m less.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8d5bf2f8e6e38b14fae499c5a482fa3a, type: 3}
   rarity: 0
   type: 1
   value: -2

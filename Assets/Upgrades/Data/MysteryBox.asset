@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: MysteryBox
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   displayName: Mystery Box
-  description: A random upgrade... and a random curse.
-  icon: {fileID: 0}
+  description: A random upgrade... or a random curse.
+  icon: {fileID: 21300000, guid: 73b9ae2a3620c7d4bac9b7fa0c53d750, type: 3}
   rarity: 3
   type: 6
   value: 0

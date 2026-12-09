@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   displayName: Swift Boots
   description: +15% movement speed. Stacks up to 3.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 755be308b4a6fc24f8dee0c79e8f8825, type: 3}
   rarity: 0
   type: 0
   value: 0.15
