@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public enum SpawnType { PlayerStart, Enemy, MiniBoss, Boss, Upgrade, Shop, Coin, Torch }
+public enum SpawnType { PlayerStart, Enemy, MiniBoss, Boss, Upgrade, Shop, Coin, Torch, HallwayEnd }
 
 /// Pure data: "a spawn point of this type belongs in this cell".
 public struct SpawnPointInfo
@@ -69,6 +69,7 @@ public static class MazeSpawnPlanner
         Shuffle(cells, rng);
         foreach (var c in cells.OrderBy(c => c.Type == RoomType.Normal ? 1 : 0)) // stable: specials first
         {
+            if (maze.IsNearHallway(c.Pos, s.hallwayDarkBuffer)) continue; // this keeps hallways dark
             bool forced = c.Type != RoomType.Normal;
             if (!forced)
             {

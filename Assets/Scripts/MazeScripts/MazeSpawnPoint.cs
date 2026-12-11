@@ -28,6 +28,7 @@ public class MazeSpawnPoint : MonoBehaviour
             case SpawnType.Upgrade:     return Color.yellow;
             case SpawnType.Shop:        return Color.cyan;
             case SpawnType.Coin:        return new Color(1f, 0.85f, 0.3f);
+            case SpawnType.HallwayEnd:  return new Color(0.6f, 0.3f, 0.1f);
             default:                    return new Color(1f, 0.6f, 0.2f); // torch
         }
     }

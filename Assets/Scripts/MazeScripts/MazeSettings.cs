@@ -35,7 +35,23 @@ public class MazeSettings : ScriptableObject
     [Range(0f, 1f)] public float torchChance = 0.3f;
     public int torchMinSpacing = 2;
 
+    [Header("Hallways (straight chase corridors)")]
+    [Min(0)] public int hallwayCountMin = 2;
+    [Min(0)] public int hallwayCountMax = 3;
+    [Min(3)] public int hallwayLengthMin = 3;
+    [Min(3)] public int hallwayLengthMax = 5;
+    [Tooltip("Hallways and their entrances stay atleast this many cells from the start")] 
+    [Min(9)] public int hallwayMinDistanceFromStart = 5;
+    [Tooltip("No torhes or special rooms within this many cells of a hallway, so it will stay dark. Lower this if the maze gets too dark overall")]
+    [Min(0)] public int hallwayDarkBuffer = 2;
+
     [Header("Seed")]
     public bool useRandomSeed = true;
     public int seed = 12345;
+
+    void OnValidate()
+    {
+        hallwayCountMax = Mathf.Max(hallwayCountMax, hallwayCountMin);
+        hallwayLengthMax = Mathf.Max(hallwayLengthMax, hallwayLengthMin);
+    }
 }
