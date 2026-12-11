@@ -21,12 +21,16 @@ public class PlayerHealth : MonoBehaviour
 
     // Audio for Damage
     [SerializeField] private AudioClip[] hurtSounds;
+    // Audio for Sword Hit
+    [SerializeField] private AudioClip swordHit;
     // Audio for Critical Damage
     [SerializeField] private AudioClip criticalDamage;
     // Audio for healing from a small item
     [SerializeField] private AudioClip smallHeal;
     // Audio for healing from a large item
     [SerializeField] private AudioClip bigHeal;
+
+    [SerializeField] private PlayerHUDController hud;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -41,9 +45,14 @@ public class PlayerHealth : MonoBehaviour
     }
 
     // Function used for when the player takes damage
-    void TakeDamage()
+    public void TakeDamage(int damage)
     {
-        
+        Health -= damage;
+
+        AudioManager.instance.PlaySoundEffecsClip(swordHit, transform, 1);
+        AudioManager.instance.PlayRandomSoundEffecsClip(hurtSounds, transform, 1);
+
+        hud.UpdateHealth(Health, 100f);
     }
 
     // Function used for when the player heals themselves
