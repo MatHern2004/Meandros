@@ -12,12 +12,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d37d9945a058924a9a67e9ceed4b969, type: 3}
   m_Name: Floor1Settings
   m_EditorClassIdentifier: Assembly-CSharp::MazeSettings
-  width: 20
-  height: 20
-  braidChance: 0.3
+  width: 25
+  height: 25
+  braidChance: 0.4
   treasureRooms: 3
   hasShop: 1
   minSpecialSpacing: 5
   minEnemySpawnDistance: 10
+  enemySpawnCount: 8
+  miniBossSpawnCount: 2
+  enemyMinSpacing: 4
+  extraUpgradeSpots: 2
+  coinSpawnCount: 15
+  torchChance: 0.3
+  torchMinSpacing: 2
+  hallwayCountMin: 2
+  hallwayCountMax: 3
+  hallwayLengthMin: 3
+  hallwayLengthMax: 5
+  hallwayMinDistanceFromStart: 5
+  hallwayDarkBuffer: 2
   useRandomSeed: 1
   seed: 12345

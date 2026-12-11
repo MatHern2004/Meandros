@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Pathfinding;
 using UnityEngine;
 
 /// Builds the maze from MazeData using modular pieces, or just someplain cubes if none get assigned),
@@ -30,6 +31,8 @@ public class MazeBuilder : MonoBehaviour
     [Header("Materials (assign URP/Lit materials)")]
     [SerializeField] Material floorMaterial;
     [SerializeField] Material wallMaterial;     // cube fallback only
+    [Tooltip("Solid stone tint for generated ceilings; the palette texture is not used.")]
+    [SerializeField] Color ceilingColor = new Color(0.42f, 0.39f, 0.33f);
 
     [Header("Torches")]
     [SerializeField] float torchHeight = 1.8f;
@@ -80,6 +83,8 @@ public class MazeBuilder : MonoBehaviour
 
     Fitted wallFit, pillarFit, floorFit;
     readonly Dictionary<GameObject, Fitted> fitCache = new Dictionary<GameObject, Fitted>();
+    Material ceilingMaterial;
+    int obstaclesLayer = -1;
     float wallHeight, wallThickness;
     readonly Dictionary<SpawnType, List<MazeSpawnPoint>> pointsByType = new Dictionary<SpawnType, List<MazeSpawnPoint>>();
 
@@ -94,6 +99,10 @@ public class MazeBuilder : MonoBehaviour
     public void Generate(int seed)
     {
         Clear();
+        obstaclesLayer = LayerMask.NameToLayer("Obstacles");
+        if (obstaclesLayer < 0)
+            Debug.LogError("The 'Obstacles' layer is missing; generated walls and pillars cannot block A* paths.", this);
+
         CurrentSeed = seed;
         Data = MazeGenerator.Generate(settings, seed);
         Debug.Log(Data.ToAscii());
@@ -103,6 +112,9 @@ public class MazeBuilder : MonoBehaviour
         DressRooms(seed);
         CreateSpawnPoints(MazeSpawnPlanner.Plan(Data, settings, seed));
         SpawnPlayer();
+
+        if (AstarPath.active != null)
+            AstarPath.active.Scan();
 
         IsBuilt = true;
         MazeBuilt?.Invoke(this);
@@ -195,7 +207,7 @@ public class MazeBuilder : MonoBehaviour
         return f;
     }
 
-    GameObject PlaceFitted(Fitted f, string name, Vector3 pos, float yaw, Vector3 scale)
+    GameObject PlaceFitted(Fitted f, string name, Vector3 pos, float yaw, Vector3 scale, bool obstacle = false)
     {
         var wrapper = new GameObject(name);
         wrapper.transform.SetParent(transform);
@@ -213,6 +225,7 @@ public class MazeBuilder : MonoBehaviour
             box.center = new Vector3(0f, f.Size.y * 0.5f, 0f);
             box.size = f.Size;
         }
+        if (obstacle) SetObstacleLayer(wrapper);
         return wrapper;
     }
 
@@ -221,6 +234,8 @@ public class MazeBuilder : MonoBehaviour
     void Build()
     {
         var rng = new System.Random(CurrentSeed);
+        if (buildCeiling && floorMaterial != null)
+            ceilingMaterial = FlatMaterial(floorMaterial, ceilingColor, Color.black);
 
         foreach (var cell in Data.AllCells())
         {
@@ -244,7 +259,7 @@ public class MazeBuilder : MonoBehaviour
             if (cell.Type == RoomType.Normal && floorDebrisPrefabs != null && floorDebrisPrefabs.Length > 0) {DecorateFloor(center, rng);}
 
             if (buildCeiling)
-                Cube("Ceiling", center + Vector3.up * (wallHeight + 0.1f), new Vector3(cellSize, 0.2f, cellSize), floorMaterial);
+                Cube("Ceiling", center + Vector3.up * (wallHeight + 0.1f), new Vector3(cellSize, 0.2f, cellSize), ceilingMaterial);
 
             // Each shared wall is built once: North/East always, South/West only on the outer edge.
             if (cell.Walls.HasFlag(Walls.North)) BuildWall(center, 0);
@@ -271,7 +286,7 @@ public class MazeBuilder : MonoBehaviour
             Vector3 scale = alongX
                 ? new Vector3(cellSize + wallThickness, wallHeight, wallThickness)
                 : new Vector3(wallThickness, wallHeight, cellSize + wallThickness);
-            Cube("Wall", edgeCenter + Vector3.up * (wallHeight * 0.5f), scale, wallMaterial);
+            SetObstacleLayer(Cube("Wall", edgeCenter + Vector3.up * (wallHeight * 0.5f), scale, wallMaterial));
             return;
         }
 
@@ -284,7 +299,7 @@ public class MazeBuilder : MonoBehaviour
         for (int k = 0; k < n; k++)
         {
             float offset = ((k + 0.5f) / n - 0.5f) * full;
-            PlaceFitted(wallFit, "Wall", edgeCenter + along * offset, alongX ? 0f : 90f, new Vector3(stretch, 1f, 1f));
+            PlaceFitted(wallFit, "Wall", edgeCenter + along * offset, alongX ? 0f : 90f, new Vector3(stretch, 1f, 1f), true);
         }
     }
 
@@ -302,9 +317,22 @@ public class MazeBuilder : MonoBehaviour
                 if (!(up || down || right || left)) continue;
 
                 Vector3 pos = CellToWorld(new Vector2Int(i, j)) + new Vector3(-cellSize * 0.5f, 0f, -cellSize * 0.5f);
-                PlaceFitted(pillarFit, "Pillar", pos, 0f, Vector3.one);
+                PlaceFitted(pillarFit, "Pillar", pos, 0f, Vector3.one, true);
             }
         }
+    }
+
+    void SetObstacleLayer(GameObject go)
+    {
+        if (obstaclesLayer < 0) return;
+        SetLayerRecursively(go.transform, obstaclesLayer);
+    }
+
+    static void SetLayerRecursively(Transform root, int layer)
+    {
+        root.gameObject.layer = layer;
+        for (int i = 0; i < root.childCount; i++)
+            SetLayerRecursively(root.GetChild(i), layer);
     }
 
     /// True if the edge on side 'dir' of 'cell' has a wall, checking both cells that share it.
@@ -701,6 +729,11 @@ public class MazeBuilder : MonoBehaviour
     {
         IsBuilt = false;
         pointsByType.Clear();
+        if (ceilingMaterial != null)
+        {
+            if (Application.isPlaying) Destroy(ceilingMaterial); else DestroyImmediate(ceilingMaterial);
+            ceilingMaterial = null;
+        }
         for (int i = transform.childCount - 1; i >= 0; i--)
         {
             var child = transform.GetChild(i).gameObject;
