@@ -58,6 +58,19 @@ public class MazeBuilder : MonoBehaviour
     [Header("Room dressing, props per special room type")]
     [SerializeField] List<RoomDressing> roomDressings = new List<RoomDressing>();
 
+    [Header("Room profiles (props, upgrades, and mobs per room type)")]
+    [Tooltip("One RoomProfile asset per room type. A profile's props replace the old Room Dressings list for that type.")]
+    [SerializeField] List<RoomProfile> roomProfiles = new List<RoomProfile>();
+
+    [Header("End node (the exit)")]
+    [Tooltip("Optional: a doorway or rope prefab. Leave empty for a glowing golden doorway built from cubes.")]
+    [SerializeField] GameObject exitPrefab;
+    [Tooltip("Place the prefab in the middle of the room (e.g. a rope from the ceiling) instead of against the back wall (a doorway).")]
+    [SerializeField] bool exitAtCenter = false;
+    [SerializeField] float exitYawOffset = 0f;
+    [SerializeField] Color exitColor = new Color(1f, 0.78f, 0.2f);
+    [SerializeField] float exitGlow = 3f;
+
     [Header("Spawn points")]
     [SerializeField] float playerSpawnHeight = 1f;
     [SerializeField] Transform playerToSpawn;
@@ -69,7 +82,9 @@ public class MazeBuilder : MonoBehaviour
 
     public IReadOnlyList<MazeHallway> Hallways => hallways;
     readonly List<MazeHallway> hallways = new List<MazeHallway>();
-    /// Fires after the maze AND all spawn points exist (also fires again on every regenerate).
+    // The exit trigger at the End node (null until the maze is built). Look at MazeExit
+    public MazeExit Exit { get; private set; }
+    // Fires after the maze and all spawn points exist (also fires again on every regenerate).
     public event System.Action<MazeBuilder> MazeBuilt;
 
     class Fitted
@@ -110,7 +125,8 @@ public class MazeBuilder : MonoBehaviour
         MeasurePieces();
         Build();
         DressRooms(seed);
-        CreateSpawnPoints(MazeSpawnPlanner.Plan(Data, settings, seed));
+        CreateSpawnPoints(MazeSpawnPlanner.Plan(Data, settings, seed, GuardCounts()));
+        CreateHallways();
         SpawnPlayer();
 
         if (AstarPath.active != null)
@@ -303,7 +319,7 @@ public class MazeBuilder : MonoBehaviour
         }
     }
 
-    /// A pillar goes on every grid corner where at least one wall touches.
+    // A pillar goes on every grid corner where at least one wall touches.
     void BuildPillars()
     {
         for (int i = 0; i <= Data.Width; i++)
@@ -335,7 +351,7 @@ public class MazeBuilder : MonoBehaviour
             SetLayerRecursively(root.GetChild(i), layer);
     }
 
-    /// True if the edge on side 'dir' of 'cell' has a wall, checking both cells that share it.
+    // True if the edge on side 'dir' of 'cell' has a wall, checking both cells that share it.
     bool EdgeHasWall(Vector2Int cell, int dir)
     {
         Vector2Int other = cell + Dir.Vec[dir];
@@ -392,6 +408,16 @@ public class MazeBuilder : MonoBehaviour
                     break;
                 }
             }
+            else if (info.Type == SpawnType.RoomMob)
+            {
+                // WallDir carries the corner index 0-3
+                int[] cx = {-1, -1, 1, 1};
+                int[] cz = {-1, 1, -1, 1};
+                int k = Mathf.Clamp(info.WallDir, 0, 3);
+                Vector3 offset = new Vector3(cx[k], 0f, cz[k]) * (cellSize * 0.28f);
+                pos = center + offset;
+                rot = Quaternion.LookRotation(-offset);
+            }
             else if (info.Type == SpawnType.Torch)
             {
                 Vector2Int v = Dir.Vec[info.WallDir];
@@ -407,6 +433,7 @@ public class MazeBuilder : MonoBehaviour
             var sp = go.AddComponent<MazeSpawnPoint>();
             sp.type = info.Type;
             sp.cell = info.Cell;
+            sp.room = Data.Get(info.Cell).Type;
             pointsByType[info.Type].Add(sp);
 
             if (info.Type == SpawnType.Torch) DecorateTorch(go.transform);
@@ -501,10 +528,39 @@ public class MazeBuilder : MonoBehaviour
                     if (pr.prefab == null) Debug.LogWarning($"A {d.type} dressing entry has no prefab assigned.");
                 }
             }
-        }
+        }        
+    }
 
+    // ===== Room Profiles
 
-        
+    public RoomProfile GetProfile(RoomType type)
+    {
+        if (roomProfiles == null) return null;
+        foreach (var p in roomProfiles)
+            if (p != null && p.roomType == type) return p;
+        return null;
+    }
+
+    // A profile's props win; otherwise fall back to the old Room Dressings list.
+    List<DressingProp> PropsFor(RoomType type)
+    {
+        var profile = GetProfile(type);
+        if (profile != null && profile.props != null && profile.props.Count > 0) return profile.props;
+
+        var list = new List<DressingProp>();
+        if (roomDressings != null)
+            foreach (var d in roomDressings)
+                if (d.type == type && d.props != null) list.AddRange(d.props);
+        return list;
+    }
+
+    Dictionary<RoomType, int> GuardCounts()
+    {
+        var counts = new Dictionary<RoomType, int>();
+        if (roomProfiles == null) return counts;
+        foreach (var p in roomProfiles)
+            if (p != null && p.mobs != null && p.guardsPerRoom > 0) counts[p.roomType] = p.guardsPerRoom;
+        return counts;
     }
 
     static KeyValuePair<Vector3, Quaternion> Spot(Vector3 p, Quaternion r) =>
@@ -572,7 +628,7 @@ public class MazeBuilder : MonoBehaviour
         return n;
     }
 
-    /// Auto-centered, sitting on the floor, collider added if missing (same fitting as walls).
+    // Auto-centered, sitting on the floor, collider added if missing (same fitting as walls).
     Fitted GetFit(GameObject prefab)
     {
         Fitted f;
@@ -593,13 +649,179 @@ public class MazeBuilder : MonoBehaviour
         }
     }
 
+    // ===== End node (exit)
+    void CreateExit()
+    {
+        Exit = null;
+        Vector2Int endCell = Data.EndCell;
+        Vector3 center = CellToWorld(endCell);
+
+        // Wall for the doorway: the one opposite the room's entrance (any wall if there is no such)
+        
+        int wallDir = -1;
+        for (int d = 0; d < 4 && wallDir < 0; d++)
+            if (!Data.HasWall(endCell, d) && Data.HasWall(endCell, Dir.Opposite(d))) 
+                wallDir = Dir.Opposite(d);
+        for (int d = 0; d < 4 && wallDir < 0; d++)
+            if (Data.HasWall(endCell, d)) 
+                wallDir = d;
+
+        bool atCenter = exitAtCenter || wallDir < 0;
+
+        Vector3 outward = wallDir >= 0 ? new Vector3(Dir.Vec[wallDir].x, 0f, Dir.Vec[wallDir].y) : Vector3.back;
+        Vector3 pos = atCenter ? center : center + outward * (cellSize * 0.5f - wallThickness * 0.5f - 0.15f);
+        Quaternion facing = atCenter ? Quaternion.identity : Quaternion.LookRotation(-outward); // faces into the room
+
+        var root = new GameObject("Exit").transform;
+        root.SetParent(transform, false);
+
+        if (exitPrefab != null)
+        {
+            Fitted fit = GetFit(exitPrefab);
+            float yaw = facing.eulerAngles.y + exitYawOffset;
+            GameObject go = fit != null ? PlaceFitted(fit, exitPrefab.name, pos, yaw, Vector3.one) : Instantiate(exitPrefab, pos, Quaternion.Euler(0f, yaw, 0f));
+            go.transform.SetParent(root);
+        }
+        else
+        {
+            BuildPlaceholderDoorway(root, pos, facing);
+        }
+
+        AddLight(root, center + Vector3.up * (wallHeight - 0.8f), exitColor, cellSize * 2.5f, roomLightIntensity + 1f, "ExitLight");
+
+        // Trigger: just in front of the doorway (or around the rope), not the whole room
+        var trig = new GameObject("ExitTrigger");
+        trig.transform.SetParent(root, false);
+        var box = trig.AddComponent<BoxCollider>();
+        box.isTrigger = true;
+        if (atCenter)
+        {
+            trig.transform.position = center;
+            box.center = new Vector3(0f, wallHeight * 0.5f, 0f);
+            box.size = new Vector3(2.4f, wallHeight, 2.4f);
+        }
+        else
+        {
+            trig.transform.SetPositionAndRotation(pos - outward * 0.7f, facing);
+            box.center = new Vector3(0f, wallHeight * 0.5f, 0f);
+            box.size = new Vector3(cellSize * 0.45f, wallHeight, 1.6f);
+        }
+        Exit = trig.AddComponent<MazeExit>();
+    }
+
+    /// A glowing golden doorway made of cubes, so the End node reads as "the exit" before any art exists.
+    void BuildPlaceholderDoorway(Transform parent, Vector3 pos, Quaternion rot)
+    {
+        float w = cellSize * 0.45f, h = Mathf.Min(wallHeight * 0.85f, 2.8f), t = 0.25f;
+
+        Material template = floorMaterial != null ? floorMaterial : wallMaterial;
+        if (template == null)
+        {
+            var tmp = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            template = tmp.GetComponent<Renderer>().sharedMaterial;
+            DestroyImmediate(tmp);
+        }
+        Material frameMat = FlatMaterial(template, exitColor * 0.6f, exitColor * (exitGlow * 0.4f));
+        Material portalMat = FlatMaterial(template, exitColor, exitColor * exitGlow);
+
+        var door = new GameObject("Doorway").transform;
+        door.SetParent(parent, false);
+        door.SetPositionAndRotation(pos, rot);
+
+        Part(door, "PostLeft",  new Vector3(-w * 0.5f, h * 0.5f, 0f), new Vector3(t, h, t), frameMat);
+        Part(door, "PostRight", new Vector3(w * 0.5f, h * 0.5f, 0f),  new Vector3(t, h, t), frameMat);
+        Part(door, "Lintel",    new Vector3(0f, h + t * 0.5f, 0f),    new Vector3(w + t * 2f, t, t), frameMat);
+        RemoveCollider(Part(door, "Glow", new Vector3(0f, h * 0.5f, 0f), new Vector3(w, h, 0.05f), portalMat));
+    }
+
+    static GameObject Part(Transform parent, string name, Vector3 localPos, Vector3 localScale, Material mat)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPos;
+        go.transform.localScale = localScale;
+        go.GetComponent<Renderer>().sharedMaterial = mat;
+        return go;
+    }
+    
+    // ===== Hallways
+
+    // A special room gets markers, a colored light, dressing and torches. Hallways are plain and dark
+
+    static bool IsSpecial(MazeCell c)
+    {
+        return c.Type != RoomType.Normal && c.Type != RoomType.Hallway;
+    }
+
+    void CreateHallways()
+    {
+        hallways.Clear();
+        if (Data.Hallways.Count == 0) return;
+
+        var root = new GameObject("Hallways").transform;
+        root.SetParent(transform, false);
+
+        List<MazeSpawnPoint> endPoints;
+        if (!pointsByType.TryGetValue(SpawnType.HallwayEnd, out endPoints))
+        {
+            endPoints = new List<MazeSpawnPoint>();
+            pointsByType[SpawnType.HallwayEnd] = endPoints;
+        }
+
+        var lengths = new List<int>();
+        for (int i = 0; i < Data.Hallways.Count; i++)
+        {
+            HallwayInfo info = Data.Hallways[i];
+            Vector2Int step = Dir.Vec[info.Dir];
+            Vector3 along = new Vector3(step.x, 0f, step.y);
+            Vector3 a = CellToWorld(info.Cells[0]);
+            Vector3 b = CellToWorld(info.Cells[info.Cells.Count - 1]);
+            float lengthMeters = info.Cells.Count * cellSize;
+
+            var go = new GameObject($"Hallway_{i}");
+            go.transform.SetParent(root, false);
+            go.transform.SetPositionAndRotation((a + b) * 0.5f, Quaternion.LookRotation(along));
+
+            // Trigger covering the whole hallway (local Z runs along it)
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(cellSize, wallHeight, lengthMeters);
+            box.center = new Vector3(0f, wallHeight * 0.5f, 0f);
+
+            // End points face down the hallway toward the other end
+            var endA = MakeEnd($"Hallway_{i}_EndA", a, along, go.transform, info.Cells[0]);
+            var endB = MakeEnd($"Hallway_{i}_EndB", b, -along, go.transform, info.Cells[info.Cells.Count - 1]);
+            endPoints.Add(endA);
+            endPoints.Add(endB);
+
+            var hall = go.AddComponent<MazeHallway>();
+            hall.Init(i, info.Cells.Count, lengthMeters, endA, endB);
+            hallways.Add(hall);
+            lengths.Add(info.Cells.Count);
+        }
+        Debug.Log($"Hallways: {hallways.Count} (lengths in cells: {string.Join(", ", lengths)})");
+    }
+
+    MazeSpawnPoint MakeEnd(string name, Vector3 pos, Vector3 facing, Transform parent, Vector2Int cell)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent);
+        go.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(facing));
+        var sp = go.AddComponent<MazeSpawnPoint>();
+        sp.type = SpawnType.HallwayEnd;
+        sp.cell = cell;
+        sp.room = RoomType.Hallway;
+        return sp;
+    }
+
     // ===== Special Room Markers
 
     // A glowing square frame on the floor, which emits light with a darker square on top to leave a glowing border. Boss rooms have a larger one
     void BuildRoomMarker(Vector3 center, RoomType type, GameObject floor)
     {
         Color c = RoomColor(type);
-        float size = cellSize * (type == RoomType.Boss ? 0.85f : 0.6f);
+        float size = cellSize * (type == RoomType.End ? 0.85f : 0.6f);
         Material template = floorMaterial != null ? floorMaterial : floor.GetComponent<Renderer>().sharedMaterial;
 
         var frame = Cube("RoomMarker", center + Vector3.up * 0.015f, new Vector3(size, 0.03f, size), null);
@@ -653,9 +875,8 @@ public class MazeBuilder : MonoBehaviour
         foreach (var cell in Data.AllCells())
         {
             if (cell.Type == RoomType.Normal) continue;
-            Gizmos.color = RoomColor(cell.Type);
-            Gizmos.DrawWireCube(CellToWorld(cell.Pos) + Vector3.up * (wallHeight * 0.5f),
-                                new Vector3(cellSize, wallHeight, cellSize));
+            Gizmos.color = cell.Type == RoomType.Hallway ? new Color(0.65f, 0.65f, 0.65f) : RoomColor(cell.Type);
+            Gizmos.DrawWireCube(CellToWorld(cell.Pos) + Vector3.up * (wallHeight * 0.5f), new Vector3(cellSize, wallHeight, cellSize));
         }
     }
 
@@ -719,7 +940,7 @@ public class MazeBuilder : MonoBehaviour
             case RoomType.Start:    return new Color(0.3f, 0.8f, 0.3f);
             case RoomType.Treasure: return new Color(1f, 0.8f, 0.2f);
             case RoomType.Shop:     return new Color(0.3f, 0.7f, 1f);
-            case RoomType.Boss:     return new Color(0.9f, 0.15f, 0.15f);
+            case RoomType.End:      return new Color(0.9f, 0.15f, 0.15f);
             default:                return Color.clear;
         }
     }

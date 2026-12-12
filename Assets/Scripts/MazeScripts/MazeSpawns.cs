@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public enum SpawnType { PlayerStart, Enemy, MiniBoss, Boss, Upgrade, Shop, Coin, Torch, HallwayEnd }
+public enum SpawnType { PlayerStart, Enemy, MiniBoss, Exit, Upgrade, Shop, Coin, Torch, HallwayEnd, RoomMob}
 
 /// Pure data: "a spawn point of this type belongs in this cell".
 public struct SpawnPointInfo
@@ -17,11 +17,10 @@ public struct SpawnPointInfo
     }
 }
 
-/// Decides WHERE spawn points go. Uses its own random stream (seed ^ 0x5EED), so changing
-/// spawn settings never changes the maze layout for a given seed.
+/// Decides where the spawn points go. Uses it's own random stream (seed ^ 0x5EED), so changing the spawn settings never changes the maze layout for a given seed.
 public static class MazeSpawnPlanner
 {
-    public static List<SpawnPointInfo> Plan(MazeData maze, MazeSettings s, int seed)
+    public static List<SpawnPointInfo> Plan(MazeData maze, MazeSettings s, int seed, Dictionary<RoomType, int> guardCounts = null)
     {
         var rng = new System.Random(seed ^ 0x5EED);
         var result = new List<SpawnPointInfo>();
@@ -35,7 +34,7 @@ public static class MazeSpawnPlanner
 
         // Fixed points
         Add(SpawnType.PlayerStart, maze.Start);
-        Add(SpawnType.Boss, maze.BossCell);
+        Add(SpawnType.Exit, maze.EndCell);
         foreach (var c in maze.AllCells())
         {
             if (c.Type == RoomType.Shop) Add(SpawnType.Shop, c.Pos);
@@ -63,6 +62,23 @@ public static class MazeSpawnPlanner
         foreach (var c in PickSpaced(coinPool, s.coinSpawnCount, 2, taken, rng))
             Add(SpawnType.Coin, c);
 
+
+        // Guards are mobs inside special rooms, only for room types whose profile asks for them.
+        // WallDir carries the corner index (0-3) for these points)
+        if (guardCounts != null)
+        {
+            foreach (var c in maze.AllCells())
+            {
+                int want;
+                if (c.Type == RoomType.Normal || c.Type == RoomType.Hallway) continue;
+                if (!guardCounts.TryGetValue(c.Type, out want) || want <= 0) continue;
+                var corners = new List<int> { 0, 1, 2, 3 };
+                Shuffle(corners, rng);
+                for (int i = 0; i < Mathf.Min(want, 4); i++)
+                    result.Add(new SpawnPointInfo(SpawnType.RoomMob, c.Pos, corners[i]));
+            }
+        }
+
         // Torches: special rooms always get one, other cells by chance with spacing
         var torchCells = new List<Vector2Int>();
         var cells = maze.AllCells().ToList();
@@ -89,8 +105,7 @@ public static class MazeSpawnPlanner
 
     /// Picks up to 'count' cells from the pool that are 'spacing' apart. If it cannot find enough,
     /// it halves the spacing and tries again, down to "any free cell".
-    static List<Vector2Int> PickSpaced(List<Vector2Int> pool, int count, int spacing,
-                                       HashSet<Vector2Int> taken, System.Random rng)
+    static List<Vector2Int> PickSpaced(List<Vector2Int> pool, int count, int spacing, HashSet<Vector2Int> taken, System.Random rng)
     {
         var result = new List<Vector2Int>();
         var candidates = pool.Where(p => !taken.Contains(p)).ToList();

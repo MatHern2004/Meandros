@@ -5,7 +5,7 @@ using UnityEngine;
 [Flags]
 public enum Walls : byte { None = 0, North = 1, East = 2, South = 4, West = 8, All = 15 }
 
-public enum RoomType { Normal, Start, Treasure, Shop, Boss, Hallway }
+public enum RoomType { Normal, Start, Treasure, Shop, End, Hallway }
 
 /// Direction helpers. Index order is always N, E, S, W.
 /// Grid +Y maps to world +Z (north), grid +X maps to world +X (east).
@@ -54,7 +54,7 @@ public class MazeData
     public readonly int Width, Height;
     public readonly MazeCell[,] Cells;
     public Vector2Int Start;
-    public Vector2Int BossCell;
+    public Vector2Int EndCell;
     public int MaxDistance;
     public readonly List<HallwayInfo> Hallways = new List<HallwayInfo>();
 
@@ -203,10 +203,10 @@ public class MazeData
                 switch (c.Type)
                 {
                     case RoomType.Start:    sb.Append("S "); break;
-                    case RoomType.Boss:     sb.Append("B "); break;
+                    case RoomType.End:      sb.Append("E "); break;
                     case RoomType.Shop:     sb.Append("$ "); break;
                     case RoomType.Treasure: sb.Append("T "); break;
-                    case RoomType.Hallway: sb.Append("= "); break;
+                    case RoomType.Hallway:  sb.Append("= "); break;
                     default:                sb.Append(". "); break;
                 }
             }

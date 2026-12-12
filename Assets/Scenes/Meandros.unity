@@ -312,6 +312,57 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7121487246808323056, guid: bd03bb8a1f29e634aad076ae4002bc8a, type: 3}
   m_PrefabInstance: {fileID: 276544657}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &403533743
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 403533745}
+  - component: {fileID: 403533744}
+  m_Layer: 0
+  m_Name: MazePopulator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &403533744
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 403533743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d966a8c7a56ff444806baab8409432b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MazePopulator
+  maze: {fileID: 664465681}
+  defaultUpgradePrefab: {fileID: 1496116175401214854, guid: bee982c2098ac5a45aab9df611bb5dea, type: 3}
+  coinPrefab: {fileID: 0}
+  shopkeeperPrefab: {fileID: 0}
+  fallbackEnemies: {fileID: 11400000, guid: 99ddd03655f32dc4e9696395ee30c614, type: 2}
+  fallbackMiniBosses: {fileID: 0}
+  playerTarget: {fileID: 366406900}
+--- !u!4 &403533745
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 403533743}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 82.23109, y: 4.48603, z: 6.92311}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &504941155
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -463,6 +514,14 @@ MonoBehaviour:
       yawOffset: 270
       scale: 0.6
       inset: 0.5
+  roomProfiles:
+  - {fileID: 11400000, guid: 36ee619860b53c148abda7019f5131df, type: 2}
+  - {fileID: 0}
+  exitPrefab: {fileID: 0}
+  exitAtCenter: 1
+  exitYawOffset: 0
+  exitColor: {r: 1, g: 0.78, b: 0.2, a: 1}
+  exitGlow: 3
   playerSpawnHeight: 1
   playerToSpawn: {fileID: 366406900}
 --- !u!4 &664465682
@@ -667,3 +726,4 @@ SceneRoots:
   - {fileID: 1865110951}
   - {fileID: 504941155}
   - {fileID: 708961992}
+  - {fileID: 403533745}

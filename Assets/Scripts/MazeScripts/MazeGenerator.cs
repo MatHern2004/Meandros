@@ -15,8 +15,7 @@ public static class MazeGenerator
     public static MazeData Generate(MazeSettings s, int seed)
     {
         var rng = new System.Random(seed);
-        var maze = new MazeData(s.width, s.height);
-
+        var maze = new MazeData(s.width, s.height);  
         maze.Start = new Vector2Int(0, 0);
 
         ReserveHallways(maze, s, seed);
@@ -133,6 +132,9 @@ public static class MazeGenerator
     {
         var stack = new Stack<MazeCell>();
         var first = maze.Get(start);
+        do { first = maze.Cells[rng.Next(maze.Width), rng.Next(maze.Height)]; }
+        while (first.IsHallway);
+
         first.Visited = true;
         stack.Push(first);
         int[] dirs = {0, 1, 2, 3};
@@ -200,11 +202,12 @@ public static class MazeGenerator
         var others = allowed.Where(c => !maze.IsNearHallway(c.Pos, s.hallwayDarkBuffer)).ToList();
         if (others.Count < s.treasureRooms + 3) others = allowed;
 
-        // For the boss, the farthest dead end, or the farthest cell if braiding removed them all
+        // End node (the exit): farthest dead end, falls back to farthest cell if braiding removed them all
         var boss = others.OrderBy(c => c.IsDeadEnd ? 0 : 1).ThenByDescending(c => c.DistanceFromStart).First();
-        boss.Type = RoomType.Boss;
-        maze.BossCell = boss.Pos;
+        boss.Type = RoomType.End;
+        maze.EndCell = boss.Pos;
         placed.Add(boss);
+
 
         // For the shop room, something middle distance, with dead ends being preferred
         if (s.hasShop)

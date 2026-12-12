@@ -1,7 +1,7 @@
 using UnityEngine;
 
-/// One asset per floor: Assets > Create > Knossos > Maze Settings.
-[CreateAssetMenu(menuName = "Knossos/Maze Settings", fileName = "Floor1Settings")]
+/// One asset per floor: Assets > Create > Meandros > Maze Settings.
+[CreateAssetMenu(menuName = "Meandros/Maze Settings", fileName = "Floor1Settings")]
 public class MazeSettings : ScriptableObject
 {
     [Header("Size")]

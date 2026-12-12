@@ -7,6 +7,7 @@ public class MazeSpawnPoint : MonoBehaviour
 {
     public SpawnType type;
     public Vector2Int cell;
+    public RoomType room;
 
     void OnDrawGizmos()
     {
@@ -24,11 +25,12 @@ public class MazeSpawnPoint : MonoBehaviour
             case SpawnType.PlayerStart: return Color.green;
             case SpawnType.Enemy:       return Color.red;
             case SpawnType.MiniBoss:    return new Color(1f, 0.4f, 0f);
-            case SpawnType.Boss:        return Color.magenta;
+            case SpawnType.Exit:        return Color.white;
             case SpawnType.Upgrade:     return Color.yellow;
             case SpawnType.Shop:        return Color.cyan;
             case SpawnType.Coin:        return new Color(1f, 0.85f, 0.3f);
             case SpawnType.HallwayEnd:  return new Color(0.6f, 0.3f, 0.1f);
+            case SpawnType.RoomMob:     return new Color(1f, 0.2f, 0.5f);
             default:                    return new Color(1f, 0.6f, 0.2f); // torch
         }
     }
