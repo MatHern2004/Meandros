@@ -255,7 +255,6 @@ public class PlayerController : MonoBehaviour
         // Change this via lookSensitivity
         transform.rotation *= Quaternion.Euler(0, mouseVector.x * lookSensitivty, 0);
 
-
     }
 
 }
