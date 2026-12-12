@@ -269,6 +269,10 @@ MonoBehaviour:
   smallHeal: {fileID: 0}
   bigHeal: {fileID: 0}
   hud: {fileID: 0}
+  healthImpact: {fileID: 0}
+  hitAlpha: 1
+  holdTime: 0.3
+  fadeTime: 2
 --- !u!1 &7890324530949630593
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.UI;
+using System.Collections;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -31,27 +33,31 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private AudioClip bigHeal;
 
     [SerializeField] private PlayerHUDController hud;
+    public Image healthImpact;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    // Alpha value that is set each time we are hit to show the blood
+    [SerializeField] private float hitAlpha = 0.7f;
+    // Hold time for how long the damage indicator should remain up
+    [SerializeField] private float holdTime = 0.3f;
+    // Fade time showing how long the red screen should remain on screen for
+    [SerializeField] private float fadeTime = 1.5f;
+    // Corutine to run the statement for a certain number of times
+    private Coroutine fadeRoutine;
 
     // Function used for when the player takes damage
     public void TakeDamage(int damage)
     {
+        // Reduce the damage of the player by how much damage they take
         Health -= damage;
 
+        // Play the sound of a sword hitting and a hurt sound, it's cutting basically
         AudioManager.instance.PlaySoundEffecsClip(swordHit, transform, 1);
         AudioManager.instance.PlayRandomSoundEffecsClip(hurtSounds, transform, 1);
 
+        // Each time the player is hit show a red damage indicator on their screeen
+        ShowHitEffect();
+
+        // Update the HUD after taking damage!
         hud.UpdateHealth(Health, 100f);
     }
 
@@ -59,5 +65,48 @@ public class PlayerHealth : MonoBehaviour
     void HealHealth()
     {
         
+    }
+
+    // Show the hit effect for taking damage
+    private void ShowHitEffect() 
+    {
+        // If the fadeRoutine doesn't exist, stop it
+        if (fadeRoutine != null) 
+        {
+            StopCoroutine(fadeRoutine);
+        }
+        // Otherwise, start showing the damage indicator for a few second after taking a hit
+        fadeRoutine = StartCoroutine(FadeHitEffect());
+    }
+
+    private IEnumerator FadeHitEffect() 
+    
+    {
+        // Set the impact to 0.5f
+        SetImpactAlpha(hitAlpha);
+        // Wait for a few seconds
+        yield return new WaitForSeconds(holdTime);
+
+        // Fade time t
+        float t = 0f;
+        while (t < fadeTime) 
+        {
+            t += Time.deltaTime;
+            // Set the impact between hitAlpha and 0f, within an alloted time
+            SetImpactAlpha(Mathf.Lerp(hitAlpha, 0f, t / fadeTime));
+            yield return null;
+        }
+
+        // Once done, reset the damage indicator overlay to 0
+        SetImpactAlpha(0f);
+        fadeRoutine = null;
+    }
+
+    // Quick function to reference the impact Alpha for ease of use
+    private void SetImpactAlpha(float a)
+    {
+        Color c = healthImpact.color;
+        c.a = a;
+        healthImpact.color = c;
     }
 }
