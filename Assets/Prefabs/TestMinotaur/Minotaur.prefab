@@ -136,6 +136,9 @@ MonoBehaviour:
   returnSpeed: 5
   waitAtEndTime: 3
   animator: {fileID: 3605509107113244815}
+  footSteps: []
+  minotaurCharge: {fileID: 8300000, guid: d0e958b31071ce146b880ace5fefe698, type: 3}
+  minotaurDamage: {fileID: 8300000, guid: ac046236489ba7b46aa9ac454140faf1, type: 3}
 --- !u!1001 &1102698622357297855
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -2319,6 +2319,30 @@ PrefabInstance:
       propertyPath: endPoint
       value: 
       objectReference: {fileID: 31660899}
+    - target: {fileID: 2438520714911647461, guid: e5aa1628061617b4cbde858a63b14926, type: 3}
+      propertyPath: footSteps.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2438520714911647461, guid: e5aa1628061617b4cbde858a63b14926, type: 3}
+      propertyPath: 'footSteps.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 7d5cbd2a13496ed469e3cea8773ebf56, type: 3}
+    - target: {fileID: 2438520714911647461, guid: e5aa1628061617b4cbde858a63b14926, type: 3}
+      propertyPath: 'footSteps.Array.data[1]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 3497c3038099a91408fc3bad28f3fa77, type: 3}
+    - target: {fileID: 2438520714911647461, guid: e5aa1628061617b4cbde858a63b14926, type: 3}
+      propertyPath: 'footSteps.Array.data[2]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 5ce8c7874ec621945ac1cc4f36c11801, type: 3}
+    - target: {fileID: 2438520714911647461, guid: e5aa1628061617b4cbde858a63b14926, type: 3}
+      propertyPath: 'footSteps.Array.data[3]'
+      value: 
+      objectReference: {fileID: 8300000, guid: d37ec1b94ad847c4ebc85d34d475c071, type: 3}
+    - target: {fileID: 2438520714911647461, guid: e5aa1628061617b4cbde858a63b14926, type: 3}
+      propertyPath: 'footSteps.Array.data[4]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 1a88d0f7063cb07468f15cd41edd9031, type: 3}
     - target: {fileID: 6206131519615724404, guid: e5aa1628061617b4cbde858a63b14926, type: 3}
       propertyPath: m_Name
       value: Minotaur

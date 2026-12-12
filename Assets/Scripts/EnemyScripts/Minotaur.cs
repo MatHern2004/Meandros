@@ -10,13 +10,21 @@ public class Minotaur : MonoBehaviour
     [SerializeField] private Vector3 damageBoxSize = new Vector3(4f, 2f, 2f);
     [SerializeField] private float damageBoxFowardOffset = 1.5f;
     [SerializeField] private int damageAmount = 20;
+    // Amount of time needed per footstep
+    private float stepTimer = 0.0f;
 
     [Header("Return")]
     [SerializeField] private float returnSpeed = 5f;
     [SerializeField] private float waitAtEndTime = 3f;
-
     // For animations
     [SerializeField] private Animator animator;
+    // For audio of footsteps
+    [SerializeField] private AudioClip[] footSteps;
+    // For audio of minotaur charge
+    [SerializeField] private AudioClip minotaurCharge;
+    // For audio of minotaur hitting charge
+    [SerializeField] private AudioClip minotaurDamage;
+
 
     private enum State {
         Waiting,
@@ -38,12 +46,24 @@ private void SetState(State newState) {
     currentState = newState;
 
     // Use different states to help with determining the animation to play
-    if (newState != State.Cooldown) {
+
+    if (newState == State.Charging) 
+    {
         // If the state isn't Cooldown, assume it's for charging
         animator.SetBool("isCharging", newState == State.Charging);
+        AudioManager.instance.PlaySoundEffecsClip(minotaurCharge, transform, 0.3f);
     }
-    // Otherwise, set the animation bool for Cooldown if it is that
+
+    
+    if (newState == State.Cooldown)
+    {
+        // Otherwise, set the animation bool for Cooldown if it is that
+        AudioManager.instance.PlaySoundEffecsClip(minotaurDamage, transform, 0.8f);
+    }
+
+    // Attack the player if the cooldown state is true and they hit the target
     animator.SetBool("isCooldown", newState == State.Cooldown);
+
     // Set animation bool for Returning if we are going to return
     animator.SetBool("isBacking",  newState == State.Returning);
 }
@@ -61,11 +81,15 @@ private void SetState(State newState) {
         switch (currentState) {
             case State.Charging:
                 ChargeForward();
+                // Play the minoatur footsteps at a faster inteveral during the run
+                HandleFootsteps(0.05f);
                 CheckForPlayerHit();
                 break;
 
             case State.Returning:
                 ReturnHome();
+                // Play the minotaur footstep sound effects at a slower interval during the run
+                HandleFootsteps(0.5f);
                 break;
             
             case State.Cooldown:
@@ -76,6 +100,7 @@ private void SetState(State newState) {
     }
 
     private void ChargeForward() {
+        // Play the charge sound effect for the minotaur
         transform.position = Vector3.MoveTowards(
             transform.position,
             endPoint.position,
@@ -146,4 +171,15 @@ private void SetState(State newState) {
             damageBoxSize
         );
     }
+
+private void HandleFootsteps(float interval) 
+{
+    // StepTimer used to provide a second or two per footstep sound effect
+    stepTimer -= Time.deltaTime;
+    // If step timer is less than 0, than play the sound effect per interval
+    if (stepTimer <= 0f) {
+        AudioManager.instance.PlayRandomSoundEffecsClip(footSteps, transform, 1);
+        stepTimer = interval;
+    }
+}
 }
