@@ -9,12 +9,14 @@ public class Minotaur : MonoBehaviour
     [Header("Damage")]
     [SerializeField] private Vector3 damageBoxSize = new Vector3(4f, 2f, 2f);
     [SerializeField] private float damageBoxFowardOffset = 1.5f;
-    [SerializeField] private LayerMask playerLayer;
     [SerializeField] private int damageAmount = 20;
 
     [Header("Return")]
     [SerializeField] private float returnSpeed = 5f;
     [SerializeField] private float waitAtEndTime = 3f;
+
+    // For animations
+    [SerializeField] private Animator animator;
 
     private enum State {
         Waiting,
@@ -29,8 +31,22 @@ public class Minotaur : MonoBehaviour
 
     private void Start() {
         homePosition = transform.position;
-        currentState = State.Waiting;
+        SetState(State.Waiting);
     }
+
+private void SetState(State newState) {
+    currentState = newState;
+
+    // Use different states to help with determining the animation to play
+    if (newState != State.Cooldown) {
+        // If the state isn't Cooldown, assume it's for charging
+        animator.SetBool("isCharging", newState == State.Charging);
+    }
+    // Otherwise, set the animation bool for Cooldown if it is that
+    animator.SetBool("isCooldown", newState == State.Cooldown);
+    // Set animation bool for Returning if we are going to return
+    animator.SetBool("isBacking",  newState == State.Returning);
+}
 
     public void StartCharge() {
         if (currentState != State.Waiting) {
@@ -38,7 +54,7 @@ public class Minotaur : MonoBehaviour
         }
 
         hasDamagedPlayer = false;
-        currentState = State.Charging;
+        SetState(State.Charging);
     }
 
     private void Update() {
@@ -47,9 +63,14 @@ public class Minotaur : MonoBehaviour
                 ChargeForward();
                 CheckForPlayerHit();
                 break;
-            
+
             case State.Returning:
                 ReturnHome();
+                break;
+            
+            case State.Cooldown:
+                // To stop the charging animation properly
+                animator.SetBool("isCharging", false);
                 break;
         }
     }
@@ -62,19 +83,21 @@ public class Minotaur : MonoBehaviour
         );
 
         if (Vector3.Distance(transform.position, endPoint.position) < 0.1f) {
-            currentState = State.Cooldown;
+            SetState(State.Cooldown);
             Invoke(nameof(BeginReturn), waitAtEndTime);
         }
     }
 
     private void BeginReturn() {
-        currentState = State.Returning;
+        SetState(State.Returning);
     }
 
     private void CheckForPlayerHit() {
-        if (hasDamagedPlayer) {
+        if (hasDamagedPlayer)
+        {
             return;
         }
+
         Vector3 boxCenter = transform.position + transform.forward * damageBoxFowardOffset;
 
         Collider[] hits = Physics.OverlapBox(
@@ -83,7 +106,7 @@ public class Minotaur : MonoBehaviour
             transform.rotation
         );
 
-        foreach(Collider hit in hits) {
+        foreach (Collider hit in hits) {
             PlayerHealth playerHealth = hit.GetComponentInParent<PlayerHealth>();
 
             if (playerHealth != null) {
@@ -103,7 +126,7 @@ public class Minotaur : MonoBehaviour
         );
 
         if (Vector3.Distance(transform.position, homePosition) < 0.1f) {
-            currentState = State.Waiting;
+            SetState(State.Waiting);
         }
     }
 
