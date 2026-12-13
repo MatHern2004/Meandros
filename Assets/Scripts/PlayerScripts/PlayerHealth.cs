@@ -44,6 +44,15 @@ public class PlayerHealth : MonoBehaviour
     // Corutine to run the statement for a certain number of times
     private Coroutine fadeRoutine;
 
+    private void Start()
+    {
+        if (hud == null)
+            hud = FindAnyObjectByType<PlayerHUDController>();
+
+        if (hud != null)
+            hud.UpdateHealth(Health, 100f);
+    }
+
     // Function used for when the player takes damage
     public void TakeDamage(int damage)
     {
@@ -51,14 +60,21 @@ public class PlayerHealth : MonoBehaviour
         Health -= damage;
 
         // Play the sound of a sword hitting and a hurt sound, it's cutting basically
-        AudioManager.instance.PlaySoundEffecsClip(swordHit, transform, 1);
-        AudioManager.instance.PlayRandomSoundEffecsClip(hurtSounds, transform, 1);
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.PlaySoundEffecsClip(swordHit, transform, 1);
+            AudioManager.instance.PlayRandomSoundEffecsClip(hurtSounds, transform, 1);
+        }
 
         // Each time the player is hit show a red damage indicator on their screeen
-        ShowHitEffect();
+        if (healthImpact != null)
+            ShowHitEffect();
 
         // Update the HUD after taking damage!
-        hud.UpdateHealth(Health, 100f);
+        if (hud == null)
+            hud = FindAnyObjectByType<PlayerHUDController>();
+        if (hud != null)
+            hud.UpdateHealth(Health, 100f);
     }
 
     // Function used for when the player heals themselves

@@ -48,7 +48,10 @@ public class MazePopulator : MonoBehaviour
         foreach (var p in m.GetSpawnPoints(SpawnType.Upgrade))
         {
             RoomProfile profile = m.GetProfile(p.room);
-            Spawn(profile != null && profile.upgradePrefab != null ? profile.upgradePrefab : defaultUpgradePrefab, p);
+            GameObject prefab = profile != null && profile.upgradePrefab != null
+                ? profile.upgradePrefab
+                : defaultUpgradePrefab;
+            SpawnUpgrade(prefab, p, profile != null ? profile.upgradeLootTable : null);
         }
 
         MobTable enemies = corridor != null && corridor.mobs != null ? corridor.mobs : fallbackEnemies;
@@ -75,6 +78,30 @@ public class MazePopulator : MonoBehaviour
     {
         if (prefab == null) return;
         spawned.Add(Instantiate(prefab, point.transform.position, point.transform.rotation));
+    }
+
+    void SpawnUpgrade(GameObject prefab, MazeSpawnPoint point, UpgradeLootTable lootTable)
+    {
+        if (prefab == null)
+        {
+            if (lootTable != null)
+                Debug.LogError($"Room profile '{point.room}' has an upgrade loot table but no pickup prefab is available.", this);
+            return;
+        }
+
+        GameObject pickupObject = Instantiate(prefab, point.transform.position, point.transform.rotation);
+        spawned.Add(pickupObject);
+
+        if (lootTable == null) return;
+
+        UpgradePickup pickup = pickupObject.GetComponentInChildren<UpgradePickup>(true);
+        if (pickup == null)
+        {
+            Debug.LogError($"Upgrade prefab '{prefab.name}' has no UpgradePickup to receive the room profile's loot table.", pickupObject);
+            return;
+        }
+
+        pickup.ApplyLootTableOverride(lootTable);
     }
 
     void SpawnMob(GameObject prefab, MazeSpawnPoint point)

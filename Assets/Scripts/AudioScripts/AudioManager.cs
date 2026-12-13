@@ -26,6 +26,9 @@ public class AudioManager : MonoBehaviour
     // Plays a sound when an action occurs with the sound manager
     public void PlaySoundEffecsClip(AudioClip audioClip, Transform spwnTransform, float volume)
     {
+        if (audioClip == null || spwnTransform == null || soundEffectObject == null)
+            return;
+
         // Spawn the invisible audioSource object
         AudioSource audioSource = Instantiate(soundEffectObject, spwnTransform.position, Quaternion.identity);
 
@@ -49,26 +52,18 @@ public class AudioManager : MonoBehaviour
     // Play a random sound from an array of sound effects 
      public void PlayRandomSoundEffecsClip(AudioClip[] audioClip, Transform spwnTransform, float volume)
     {
-        // Get a random index
-        int rand = Random.Range(0, audioClip.Length);
+        if (audioClip == null || audioClip.Length == 0)
+            return;
 
-        // Spawn the invisible audioSource object
-        AudioSource audioSource = Instantiate(soundEffectObject, spwnTransform.position, Quaternion.identity);
-
-        // Set the audio clip based on the randomly selected clip's length
-        audioSource.clip = audioClip[rand];
-
-        // Play the audio clip
-        audioSource.Play();
-
-        // Modify volume
-        audioSource.volume = volume;
-
-        // Get the length of the audio clip
-        float clipLength = audioSource.clip.length;
-
-        // Destory the audio once it finishes playing
-        Destroy(audioSource.gameObject, clipLength);
-
+        int startIndex = Random.Range(0, audioClip.Length);
+        for (int i = 0; i < audioClip.Length; i++)
+        {
+            AudioClip clip = audioClip[(startIndex + i) % audioClip.Length];
+            if (clip != null)
+            {
+                PlaySoundEffecsClip(clip, spwnTransform, volume);
+                return;
+            }
+        }
     }
 }

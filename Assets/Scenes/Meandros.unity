@@ -178,8 +178,16 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5160917529705238694, guid: bd03bb8a1f29e634aad076ae4002bc8a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 366406901}
   m_SourcePrefab: {fileID: 100100000, guid: bd03bb8a1f29e634aad076ae4002bc8a, type: 3}
+--- !u!1 &276544658 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5160917529705238694, guid: bd03bb8a1f29e634aad076ae4002bc8a, type: 3}
+  m_PrefabInstance: {fileID: 276544657}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &347911203
 GameObject:
   m_ObjectHideFlags: 0
@@ -312,6 +320,20 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7121487246808323056, guid: bd03bb8a1f29e634aad076ae4002bc8a, type: 3}
   m_PrefabInstance: {fileID: 276544657}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &366406901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 276544658}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 513e8bb40a576d4428d24c977a0c855d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerUpgrades
+  mysteryBoxTable: {fileID: 11400000, guid: 58d07969f52ef804d9fa917c0c5a0ef0, type: 2}
+  mysteryBoxCurseChance: 0.35
 --- !u!1 &403533743
 GameObject:
   m_ObjectHideFlags: 0
@@ -322,6 +344,7 @@ GameObject:
   m_Component:
   - component: {fileID: 403533745}
   - component: {fileID: 403533744}
+  - component: {fileID: 403533746}
   m_Layer: 0
   m_Name: MazePopulator
   m_TagString: Untagged
@@ -345,9 +368,9 @@ MonoBehaviour:
   defaultUpgradePrefab: {fileID: 1496116175401214854, guid: bee982c2098ac5a45aab9df611bb5dea, type: 3}
   coinPrefab: {fileID: 0}
   shopkeeperPrefab: {fileID: 0}
+  playerTarget: {fileID: 366406900}
   fallbackEnemies: {fileID: 11400000, guid: 99ddd03655f32dc4e9696395ee30c614, type: 2}
   fallbackMiniBosses: {fileID: 0}
-  playerTarget: {fileID: 366406900}
 --- !u!4 &403533745
 Transform:
   m_ObjectHideFlags: 0
@@ -363,6 +386,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &403533746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 403533743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7783133354c96b54aadfe1fc27c52e35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HallwayChaseSpawner
+  maze: {fileID: 664465681}
+  playerTarget: {fileID: 366406900}
+  fallbackMobs: {fileID: 0}
+  respawnOnReenter: 1
+  spawnDelay: 0
 --- !u!1001 &504941155
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -485,6 +525,8 @@ MonoBehaviour:
   showRoomMarkers: 1
   markerGlow: 3
   drawRoomGizmos: 0
+  hallwayFloorTint: {r: 0.78, g: 0.78, b: 0.82, a: 1}
+  hallwayWallTint: {r: 0.86, g: 0.86, b: 0.9, a: 1}
   roomDressings:
   - type: 2
     props:
@@ -516,7 +558,8 @@ MonoBehaviour:
       inset: 0.5
   roomProfiles:
   - {fileID: 11400000, guid: 36ee619860b53c148abda7019f5131df, type: 2}
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 7d93dabdcd097194fb4779f51089e984, type: 2}
+  - {fileID: 11400000, guid: 84c6ee59504c8dd48ba934329aa512e2, type: 2}
   exitPrefab: {fileID: 0}
   exitAtCenter: 1
   exitYawOffset: 0
@@ -655,6 +698,103 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30313c5e0de534a8597d6970244bf917, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHUDController
+--- !u!1001 &1765981422
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2363290827976503571, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8183128413821972936, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
+      propertyPath: m_Name
+      value: Upgrade HUD
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0e9f96b54de28b14a991a09189c0f148, type: 3}
 --- !u!1001 &1865110951
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -727,3 +867,4 @@ SceneRoots:
   - {fileID: 504941155}
   - {fileID: 708961992}
   - {fileID: 403533745}
+  - {fileID: 1765981422}

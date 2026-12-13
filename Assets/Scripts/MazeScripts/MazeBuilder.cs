@@ -55,6 +55,10 @@ public class MazeBuilder : MonoBehaviour
     [Tooltip("Colored boxes around special rooms in the Scene view only (never shown in the game).")]
     [SerializeField] bool drawRoomGizmos = true;
 
+    [Header("Hallway appearance")]
+    [SerializeField] Color hallwayFloorTint = new Color(0.78f, 0.78f, 0.82f);
+    [SerializeField] Color hallwayWallTint = new Color(0.86f, 0.86f, 0.9f);
+
     [Header("Room dressing, props per special room type")]
     [SerializeField] List<RoomDressing> roomDressings = new List<RoomDressing>();
 
@@ -269,8 +273,10 @@ public class MazeBuilder : MonoBehaviour
                 // If there is no prefab, default to cubes
                 floor = Cube("Floor", center + Vector3.down * 0.1f, new Vector3(cellSize, 0.2f, cellSize), floorMaterial);
             }
-            Tint(floor, RoomColor(cell.Type));
-            if (showRoomMarkers && cell.Type != RoomType.Normal) BuildRoomMarker(center, cell.Type, floor);
+            bool isHallway = cell.Type == RoomType.Hallway;
+            Tint(floor, isHallway ? hallwayFloorTint : RoomColor(cell.Type));
+            if (showRoomMarkers && cell.Type != RoomType.Normal && !isHallway)
+                BuildRoomMarker(center, cell.Type, floor);
 
             if (cell.Type == RoomType.Normal && floorDebrisPrefabs != null && floorDebrisPrefabs.Length > 0) {DecorateFloor(center, rng);}
 
@@ -278,12 +284,12 @@ public class MazeBuilder : MonoBehaviour
                 Cube("Ceiling", center + Vector3.up * (wallHeight + 0.1f), new Vector3(cellSize, 0.2f, cellSize), ceilingMaterial);
 
             // Each shared wall is built once: North/East always, South/West only on the outer edge.
-            if (cell.Walls.HasFlag(Walls.North)) BuildWall(center, 0);
-            if (cell.Walls.HasFlag(Walls.East)) BuildWall(center, 1);
-            if (cell.Pos.y == 0 && cell.Walls.HasFlag(Walls.South)) BuildWall(center, 2);
-            if (cell.Pos.x == 0 && cell.Walls.HasFlag(Walls.West)) BuildWall(center, 3);
+            if (cell.Walls.HasFlag(Walls.North)) BuildWall(cell, 0);
+            if (cell.Walls.HasFlag(Walls.East)) BuildWall(cell, 1);
+            if (cell.Pos.y == 0 && cell.Walls.HasFlag(Walls.South)) BuildWall(cell, 2);
+            if (cell.Pos.x == 0 && cell.Walls.HasFlag(Walls.West)) BuildWall(cell, 3);
 
-            if (spawnRoomLights && cell.Type != RoomType.Normal)
+            if (spawnRoomLights && cell.Type != RoomType.Normal && !isHallway)
                 AddLight(transform, center + Vector3.up * (wallHeight - 0.5f), RoomColor(cell.Type),
                          cellSize * 2.5f, roomLightIntensity, "RoomLight");
         }
@@ -291,18 +297,24 @@ public class MazeBuilder : MonoBehaviour
         if (pillarFit != null) BuildPillars();
     }
 
-    void BuildWall(Vector3 cellCenter, int dir)
+    void BuildWall(MazeCell cell, int dir)
     {
+        Vector3 cellCenter = CellToWorld(cell.Pos);
         Vector2Int v = Dir.Vec[dir];
         Vector3 edgeCenter = cellCenter + new Vector3(v.x, 0f, v.y) * (cellSize * 0.5f);
         bool alongX = dir == 0 || dir == 2; // N/S walls run along X
+        Vector2Int neighborPos = cell.Pos + v;
+        bool bordersHallway = cell.Type == RoomType.Hallway ||
+                              (Data.InBounds(neighborPos) && Data.Get(neighborPos).Type == RoomType.Hallway);
 
         if (wallFit == null)
         {
             Vector3 scale = alongX
                 ? new Vector3(cellSize + wallThickness, wallHeight, wallThickness)
                 : new Vector3(wallThickness, wallHeight, cellSize + wallThickness);
-            SetObstacleLayer(Cube("Wall", edgeCenter + Vector3.up * (wallHeight * 0.5f), scale, wallMaterial));
+            GameObject wall = Cube("Wall", edgeCenter + Vector3.up * (wallHeight * 0.5f), scale, wallMaterial);
+            if (bordersHallway) Tint(wall, hallwayWallTint);
+            SetObstacleLayer(wall);
             return;
         }
 
@@ -315,7 +327,9 @@ public class MazeBuilder : MonoBehaviour
         for (int k = 0; k < n; k++)
         {
             float offset = ((k + 0.5f) / n - 0.5f) * full;
-            PlaceFitted(wallFit, "Wall", edgeCenter + along * offset, alongX ? 0f : 90f, new Vector3(stretch, 1f, 1f), true);
+            GameObject wall = PlaceFitted(wallFit, "Wall", edgeCenter + along * offset, alongX ? 0f : 90f,
+                                          new Vector3(stretch, 1f, 1f), true);
+            if (bordersHallway) Tint(wall, hallwayWallTint);
         }
     }
 
@@ -808,6 +822,13 @@ public class MazeBuilder : MonoBehaviour
         var go = new GameObject(name);
         go.transform.SetParent(parent);
         go.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(facing));
+
+        var trigger = go.AddComponent<BoxCollider>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector3(cellSize, wallHeight, cellSize);
+        trigger.center = new Vector3(0f, wallHeight * 0.5f, 0f);
+        go.AddComponent<HallwayTrigger>();
+
         var sp = go.AddComponent<MazeSpawnPoint>();
         sp.type = SpawnType.HallwayEnd;
         sp.cell = cell;

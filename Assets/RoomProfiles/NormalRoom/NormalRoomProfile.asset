@@ -15,6 +15,7 @@ MonoBehaviour:
   roomType: 0
   props: []
   upgradePrefab: {fileID: 0}
+  upgradeLootTable: {fileID: 11400000, guid: 67d32c8bf59a5c945bade7854cea5225, type: 2}
   mobs: {fileID: 11400000, guid: 99ddd03655f32dc4e9696395ee30c614, type: 2}
   miniBosses: {fileID: 0}
   guardsPerRoom: 0

@@ -46,6 +46,12 @@ public class UpgradePickup : MonoBehaviour
         All.Remove(this);
     }
 
+    public void ApplyLootTableOverride(UpgradeLootTable table)
+    {
+        if (table != null && table.HasUpgradeEntries)
+            lootTable = table;
+    }
+
     private void Start()
     {
         // Roll a random upgrade if none was set

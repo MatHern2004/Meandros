@@ -11,8 +11,10 @@ public class RoomProfile : ScriptableObject
     public List<DressingProp> props = new List<DressingProp>();
 
     [Header("Upgrades")]
-    [Tooltip("Pickup prefab spawned on Upgrade points in this room type. Give the prefab its own loot table. Empty = the populator's default pickup.")]
+    [Tooltip("Pickup prefab spawned on Upgrade points in this room type. Empty = the populator's default pickup.")]
     public GameObject upgradePrefab;
+    [Tooltip("Overrides the pickup prefab's loot table for this room type. If this table has no upgrades, the prefab's table is used.")]
+    public UpgradeLootTable upgradeLootTable;
 
     [Header("Mobs")]
     [Tooltip("Mobs that can spawn here. Leave empty so nothing spawns. Normal = corridor enemies, Hallway = chasers, others = guards.")]

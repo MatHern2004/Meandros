@@ -35,9 +35,11 @@ public class Minotaur : MonoBehaviour
 
     private State currentState;
     private bool hasDamagedPlayer = false;
+    private bool chargeQueued;
+    private Transform queuedEndPoint;
     private Vector3 homePosition;
 
-    private void Start() {
+    private void Awake() {
         homePosition = transform.position;
         SetState(State.Waiting);
     }
@@ -69,12 +71,61 @@ private void SetState(State newState) {
 }
 
     public void StartCharge() {
-        if (currentState != State.Waiting) {
+        if (currentState == State.Waiting) {
+            BeginCharge();
+            return;
+        }
+
+        if (currentState == State.Cooldown || currentState == State.Returning)
+            chargeQueued = true;
+    }
+
+    public void QueueCharge(Transform point) {
+        if (point == null) {
+            Debug.LogError("Cannot queue a Minotaur charge with a null end point.", this);
+            return;
+        }
+
+        queuedEndPoint = point;
+        chargeQueued = true;
+
+        if (currentState == State.Waiting)
+            StartQueuedCharge();
+    }
+
+    private void BeginCharge() {
+        if (endPoint == null) {
+            Debug.LogError("Cannot start the Minotaur charge because no end point is assigned.", this);
             return;
         }
 
         hasDamagedPlayer = false;
         SetState(State.Charging);
+    }
+
+    public void SetEndPoint(Transform point) {
+        if (point == null) {
+            Debug.LogError("Cannot assign a null end point to the Minotaur.", this);
+            return;
+        }
+
+        endPoint = point;
+    }
+
+    public void PlaceOnFloor(Vector3 floorPosition) {
+        Collider bodyCollider = GetComponent<Collider>();
+        if (bodyCollider == null) {
+            Debug.LogError("Cannot place the Minotaur on the floor because it has no collider.", this);
+            return;
+        }
+
+        float colliderBottomOffset = bodyCollider.bounds.min.y - transform.position.y;
+        transform.position = new Vector3(
+            floorPosition.x,
+            floorPosition.y - colliderBottomOffset,
+            floorPosition.z
+        );
+        homePosition = transform.position;
     }
 
     private void Update() {
@@ -100,14 +151,16 @@ private void SetState(State newState) {
     }
 
     private void ChargeForward() {
+        Vector3 targetPosition = new Vector3(endPoint.position.x, homePosition.y, endPoint.position.z);
+
         // Play the charge sound effect for the minotaur
         transform.position = Vector3.MoveTowards(
             transform.position,
-            endPoint.position,
+            targetPosition,
             chargeSpeed * Time.deltaTime
         );
 
-        if (Vector3.Distance(transform.position, endPoint.position) < 0.1f) {
+        if (Vector3.Distance(transform.position, targetPosition) < 0.1f) {
             SetState(State.Cooldown);
             Invoke(nameof(BeginReturn), waitAtEndTime);
         }
@@ -135,9 +188,8 @@ private void SetState(State newState) {
             PlayerHealth playerHealth = hit.GetComponentInParent<PlayerHealth>();
 
             if (playerHealth != null) {
-                playerHealth.TakeDamage(damageAmount);
-
                 hasDamagedPlayer = true;
+                playerHealth.TakeDamage(damageAmount);
                 break;
             }
         }
@@ -151,8 +203,22 @@ private void SetState(State newState) {
         );
 
         if (Vector3.Distance(transform.position, homePosition) < 0.1f) {
+            transform.position = homePosition;
             SetState(State.Waiting);
+
+            if (chargeQueued)
+                StartQueuedCharge();
         }
+    }
+
+    private void StartQueuedCharge() {
+        if (queuedEndPoint != null) {
+            endPoint = queuedEndPoint;
+            queuedEndPoint = null;
+        }
+
+        chargeQueued = false;
+        BeginCharge();
     }
 
     private void OnDrawGizmosSelected() {

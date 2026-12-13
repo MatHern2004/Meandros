@@ -10,6 +10,7 @@ public class UpgradeLootTable : ScriptableObject
     public List<UpgradeData> upgrades = new List<UpgradeData>();
     // Curses that the Mystery Box can hand out
     public List<UpgradeData> curses = new List<UpgradeData>();
+    public bool HasUpgradeEntries => upgrades != null && upgrades.Exists(upgrade => upgrade != null);
 
     // All the rarities in order, so we can loop through them
     private static UpgradeRarity[] rarities = { UpgradeRarity.Common, UpgradeRarity.Rare, UpgradeRarity.Epic, UpgradeRarity.Legendary };
@@ -20,9 +21,12 @@ public class UpgradeLootTable : ScriptableObject
     {
         // Only keep the upgrades the player can still pick up
         List<UpgradeData> available = new List<UpgradeData>();
+        if (upgrades == null)
+            return null;
+
         foreach (UpgradeData upgrade in upgrades)
         {
-            if (player == null || player.CanAdd(upgrade))
+            if (upgrade != null && (player == null || player.CanAdd(upgrade)))
                 available.Add(upgrade);
         }
 
