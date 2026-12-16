@@ -43,6 +43,7 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private float fadeTime = 1.5f;
     // Corutine to run the statement for a certain number of times
     private Coroutine fadeRoutine;
+    private bool isDead = false;
 
     private void Start()
     {
@@ -56,8 +57,12 @@ public class PlayerHealth : MonoBehaviour
     // Function used for when the player takes damage
     public void TakeDamage(int damage)
     {
+        if (isDead) return;
+
         // Reduce the damage of the player by how much damage they take
         Health -= damage;
+        if (Health < 0)
+            Health = 0;
 
         // Play the sound of a sword hitting and a hurt sound, it's cutting basically
         if (AudioManager.instance != null)
@@ -75,6 +80,24 @@ public class PlayerHealth : MonoBehaviour
             hud = FindAnyObjectByType<PlayerHUDController>();
         if (hud != null)
             hud.UpdateHealth(Health, 100f);
+
+        if (Health <= 0)
+        {
+            isDead = true;
+
+            if (fadeRoutine != null)
+            {
+                StopCoroutine(fadeRoutine);
+                fadeRoutine = null;
+            }
+
+            if (healthImpact != null)
+                SetImpactAlpha(0f);
+
+            GameOverController gameOver = FindFirstObjectByType<GameOverController>();
+            if (gameOver != null)
+                gameOver.TriggerGameOver();
+        }
     }
 
     // Function used for when the player heals themselves

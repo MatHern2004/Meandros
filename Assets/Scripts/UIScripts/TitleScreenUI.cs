@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 using TMPro;
 
 public class TitleScreenUI : MonoBehaviour
@@ -7,41 +8,86 @@ public class TitleScreenUI : MonoBehaviour
     public static bool isReturningFromPause = false;
 
     [Header("Scene Settings")]
-    [SerializeField] private string gameplaySceneName = "Labyrinth";
+    [SerializeField] private string gameplaySceneName = "Meandros";
+    [SerializeField] private string titleSceneName = "TitleScreen";
 
     [Header("UI References")]
     [SerializeField] private TMP_Text playButtonText;
-    [SerializeField] private GameObject quitButtonObject; // Optional: leave empty until needed
+    [SerializeField] private string enterLabel = "ENTER";
+    [SerializeField] private string resumeLabel = "RESUME";
 
-    private void Start()
+    private void OnEnable()
     {
-        Time.timeScale = 1f; // Ensures time isn't still frozen if coming back from a pause menu
+        UpdateButtonLabel();
+        HandleAdditiveSceneComponents();
+    }
 
-        if (isReturningFromPause)
+    private void UpdateButtonLabel()
+    {
+        if (playButtonText != null)
         {
-            if (playButtonText != null) playButtonText.text = "RESUME";
-            if (quitButtonObject != null) quitButtonObject.SetActive(true);
+            playButtonText.text = isReturningFromPause ? resumeLabel : enterLabel;
         }
-        else
+    }
+
+    private void HandleAdditiveSceneComponents()
+    {
+        if (!isReturningFromPause) return;
+
+        // Ensure TitleScreen Canvas renders and receives clicks above PlayerHUD
+        Canvas canvas = GetComponent<Canvas>();
+        if (canvas != null)
         {
-            if (playButtonText != null) playButtonText.text = "PLAY";
-            if (quitButtonObject != null) quitButtonObject.SetActive(false);
+            canvas.sortingOrder = 100;
+        }
+
+        // Disable TitleScreen's Camera so we don't render two cameras
+        Camera[] cameras = FindObjectsByType<Camera>(FindObjectsSortMode.None);
+        foreach (Camera cam in cameras)
+        {
+            if (cam.gameObject.scene.name == titleSceneName)
+            {
+                cam.gameObject.SetActive(false);
+            }
+        }
+
+        // Only disable TitleScreen's EventSystem if Meandros already has one active
+        EventSystem[] eventSystems = FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+        if (eventSystems.Length > 1)
+        {
+            foreach (EventSystem es in eventSystems)
+            {
+                if (es.gameObject.scene.name == titleSceneName)
+                {
+                    es.gameObject.SetActive(false);
+                }
+            }
         }
     }
 
     public void StartGame()
     {
-        isReturningFromPause = false;
-        SceneManager.LoadScene(gameplaySceneName);
+        if (isReturningFromPause)
+        {
+            isReturningFromPause = false;
+            Time.timeScale = 1f;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            SceneManager.UnloadSceneAsync(titleSceneName);
+        }
+        else
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(gameplaySceneName);
+        }
     }
 
     public void QuitGame()
     {
-        Application.Quit();
-
-        #if UNITY_EDITOR
+#if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
-        #endif
+#else
+        Application.Quit();
+#endif
     }
 }
-

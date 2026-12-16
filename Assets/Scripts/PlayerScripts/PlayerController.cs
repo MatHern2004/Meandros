@@ -92,6 +92,9 @@ public class PlayerController : MonoBehaviour
     // Updated every frame
     private void Update()
     {
+        // Ignore while paused
+        if (Time.timeScale == 0f || TitleScreenUI.isReturningFromPause) return;
+
         // For moveVector, read in its constantly updating from moveInput Vector2 value
         Vector2 moveVector = moveInput.ReadValue<Vector2>();
 
@@ -231,6 +234,9 @@ public class PlayerController : MonoBehaviour
     // Change the bool to true if the Input for jump was made
     private void HandleJump(InputAction.CallbackContext _)
     {
+        // Ignore while paused
+        if (Time.timeScale == 0f || TitleScreenUI.isReturningFromPause) return;
+
         // If this function was called, make sure the InputSystem knows the player jumped
         jumpPressed = true;
 
