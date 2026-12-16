@@ -90,13 +90,39 @@ public class UpgradePickup : MonoBehaviour
         }
     }
 
-    // Called by Sixth Sense to show the beam for a few seconds
+    // Called by Sixth Sense to show the beam and an on-screen marker for a few seconds
     public void Reveal(float seconds)
     {
-        if (collected || revealBeam == null)
+        if (collected)
             return;
-        revealBeam.SetActive(true);
-        revealTimer = seconds;
+
+        if (revealBeam != null)
+        {
+            revealBeam.SetActive(true);
+            revealTimer = seconds;
+        }
+
+        // Icon on the HUD so the player can see where it is through walls
+        if (UpgradeHUD.Instance != null)
+            UpgradeHUD.Instance.ShowMarker(this, seconds);
+    }
+
+    public UpgradeData GetUpgrade()
+    {
+        return upgrade;
+    }
+
+    public bool IsCollected()
+    {
+        return collected;
+    }
+
+    // Where the Sixth Sense marker points to (the floating relic)
+    public Vector3 GetMarkerPosition()
+    {
+        if (relic != null)
+            return relic.position;
+        return transform.position + Vector3.up;
     }
 
     private void OnTriggerEnter(Collider other)

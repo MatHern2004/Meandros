@@ -9,6 +9,7 @@ using UnityEngine.UI;
 //  - a quick screen flash in the upgrade's rarity color
 //  - a dev panel listing every upgrade the player has
 //  - small text messages (like "maxed out")
+//  - Sixth Sense markers: icons on the screen over nearby upgrades, seen through walls
 public class UpgradeHUD : MonoBehaviour
 {
     public static UpgradeHUD Instance;
@@ -42,8 +43,15 @@ public class UpgradeHUD : MonoBehaviour
     // Distance from the edge of the screen
     [SerializeField] private float cornerMargin = 30f;
 
+    [Header("Sixth Sense markers")]
+    // Size of the icon shown over a revealed upgrade
+    [SerializeField] private float markerSize = 48f;
+    // Show how far away the upgrade is under the icon
+    [SerializeField] private bool showMarkerDistance = true;
+
     private float popupTimer;
     private Font font;
+    private Canvas canvas;
     private RectTransform canvasRect;
 
     // The big icon in the middle of the screen
@@ -63,6 +71,13 @@ public class UpgradeHUD : MonoBehaviour
     private List<UpgradeData> slotUpgrades = new List<UpgradeData>();
     private List<Text> slotCounts = new List<Text>();
 
+    // Sixth Sense markers, one per revealed upgrade (these lists all line up by index)
+    private List<UpgradePickup> markerPickups = new List<UpgradePickup>();
+    private List<Image> markerBorders = new List<Image>();
+    private List<Image> markerIcons = new List<Image>();
+    private List<Text> markerDistances = new List<Text>();
+    private List<float> markerTimers = new List<float>();
+
     private void Awake()
     {
         Instance = this;
@@ -77,7 +92,8 @@ public class UpgradeHUD : MonoBehaviour
         screenFlash.color = Color.clear;
 
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        canvasRect = GetComponentInParent<Canvas>().GetComponent<RectTransform>();
+        canvas = GetComponentInParent<Canvas>();
+        canvasRect = canvas.GetComponent<RectTransform>();
         MakeCard();
 
         RefreshList();
@@ -101,6 +117,7 @@ public class UpgradeHUD : MonoBehaviour
         }
 
         UpdateCard();
+        UpdateMarkers();
     }
 
     // Called by PlayerUpgrades when the player gets an upgrade
@@ -264,6 +281,104 @@ public class UpgradeHUD : MonoBehaviour
             slotCounts[index].text = "x" + stacks;
         else
             slotCounts[index].text = "";
+    }
+
+    // ---------- Sixth Sense markers ----------
+
+    // Called by UpgradePickup when Sixth Sense reveals it
+    public void ShowMarker(UpgradePickup pickup, float seconds)
+    {
+        UpgradeData upgrade = pickup.GetUpgrade();
+        if (upgrade == null)
+            return;
+
+        // Already has a marker, just restart its timer
+        int index = markerPickups.IndexOf(pickup);
+        if (index != -1)
+        {
+            markerTimers[index] = seconds;
+            return;
+        }
+
+        // Same look as the corner icons: rarity colored border with the icon inside
+        Image border = MakeImage("Marker " + upgrade.displayName, canvasRect);
+        border.color = GetUpgradeColor(upgrade);
+        border.rectTransform.anchorMin = Vector2.zero;
+        border.rectTransform.anchorMax = Vector2.zero;
+        border.rectTransform.sizeDelta = Vector2.one * markerSize;
+
+        Image icon = MakeImage("Icon", border.rectTransform);
+        icon.sprite = upgrade.icon;
+        icon.enabled = upgrade.icon != null;
+        icon.rectTransform.anchorMin = Vector2.zero;
+        icon.rectTransform.anchorMax = Vector2.one;
+        icon.rectTransform.offsetMin = new Vector2(3f, 3f);
+        icon.rectTransform.offsetMax = new Vector2(-3f, -3f);
+
+        Text distance = MakeText("Distance", border.rectTransform, 18, FontStyle.Bold);
+        distance.rectTransform.anchoredPosition = new Vector2(0f, -markerSize / 2f - 14f);
+        distance.gameObject.AddComponent<Outline>();
+        distance.enabled = showMarkerDistance;
+
+        markerPickups.Add(pickup);
+        markerBorders.Add(border);
+        markerIcons.Add(icon);
+        markerDistances.Add(distance);
+        markerTimers.Add(seconds);
+
+        // Keep the pickup popup drawn on top of the markers
+        if (card.gameObject.activeSelf)
+            card.SetAsLastSibling();
+    }
+
+    // Move each marker to where its upgrade is on screen, and remove old ones
+    private void UpdateMarkers()
+    {
+        Camera cam = Camera.main;
+
+        // Go backwards so removing from the lists doesn't skip any
+        for (int i = markerPickups.Count - 1; i >= 0; i--)
+        {
+            markerTimers[i] -= Time.deltaTime;
+            UpgradePickup pickup = markerPickups[i];
+
+            // Time's up or it got picked up, so remove the marker
+            if (markerTimers[i] <= 0f || pickup == null || pickup.IsCollected() || cam == null)
+            {
+                Destroy(markerBorders[i].gameObject);
+                markerPickups.RemoveAt(i);
+                markerBorders.RemoveAt(i);
+                markerIcons.RemoveAt(i);
+                markerDistances.RemoveAt(i);
+                markerTimers.RemoveAt(i);
+                continue;
+            }
+
+            Vector3 target = pickup.GetMarkerPosition();
+            Vector3 screenPoint = cam.WorldToScreenPoint(target);
+
+            // Behind the camera, so hide it
+            if (screenPoint.z < 0f)
+            {
+                markerBorders[i].gameObject.SetActive(false);
+                continue;
+            }
+
+            markerBorders[i].gameObject.SetActive(true);
+            // Screen pixels to canvas units
+            markerBorders[i].rectTransform.anchoredPosition = new Vector2(screenPoint.x, screenPoint.y) / canvas.scaleFactor;
+
+            int meters = Mathf.RoundToInt(Vector3.Distance(cam.transform.position, target));
+            markerDistances[i].text = meters + "m";
+
+            // Fade out during the last half second
+            float alpha = Mathf.Clamp01(markerTimers[i] / 0.5f);
+            Color borderColor = markerBorders[i].color;
+            borderColor.a = alpha;
+            markerBorders[i].color = borderColor;
+            markerIcons[i].color = new Color(1f, 1f, 1f, alpha);
+            SetTextAlpha(markerDistances[i], alpha);
+        }
     }
 
     // ---------- Positions ----------
