@@ -12,5 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db4a98438d0762b43b6bee4a028c837d, type: 3}
   m_Name: NormalUpgradeTable
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeLootTable
-  upgrades: []
+  upgrades:
+  - {fileID: 11400000, guid: 04b50291f11c3e24eaed581da09911aa, type: 2}
+  - {fileID: 11400000, guid: 329383ac75afc3a43a34a166e8ec5acf, type: 2}
+  - {fileID: 11400000, guid: 4a7ab7803e7208b49bde70ff5587e6a7, type: 2}
+  - {fileID: 11400000, guid: 329383ac75afc3a43a34a166e8ec5acf, type: 2}
+  - {fileID: 11400000, guid: fddd915fa3945e94aa8f33ffe0a6f588, type: 2}
+  - {fileID: 11400000, guid: 4a7ab7803e7208b49bde70ff5587e6a7, type: 2}
+  - {fileID: 11400000, guid: 4a7ab7803e7208b49bde70ff5587e6a7, type: 2}
+  - {fileID: 11400000, guid: 4a7ab7803e7208b49bde70ff5587e6a7, type: 2}
+  - {fileID: 11400000, guid: 329383ac75afc3a43a34a166e8ec5acf, type: 2}
   curses: []

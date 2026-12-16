@@ -1,12 +1,11 @@
 using UnityEngine;
 
 // Once the player has the Guiding Thread upgrade, a glowing line appears on the floor
-// pointing toward the exit. For now it points in a straight line at an "exit" object.
-// Once the maze is working, this could follow MazeData.FindPath instead.
+// pointing toward the exit. For now it points in a straight line at the exit object.
 [RequireComponent(typeof(PlayerUpgrades))]
 public class GuidingThreadEffect : MonoBehaviour
 {
-    // What the thread points at (the exit / ladder). Found by tag "Finish" if left empty.
+    // Optional fallback for scenes without a MazeBuilder.
     [SerializeField] private Transform target;
     // How far ahead of the player the thread is drawn
     [SerializeField] private float threadLength = 6f;
@@ -21,6 +20,7 @@ public class GuidingThreadEffect : MonoBehaviour
 
     private PlayerUpgrades upgrades;
     private LineRenderer line;
+    private MazeBuilder mazeBuilder;
     // Number of points along the thread (more = smoother wave)
     private const int PointCount = 20;
 
@@ -28,10 +28,17 @@ public class GuidingThreadEffect : MonoBehaviour
     {
         upgrades = GetComponent<PlayerUpgrades>();
 
-        if (target == null)
+        mazeBuilder = FindAnyObjectByType<MazeBuilder>();
+        if (mazeBuilder != null)
+        {
+            mazeBuilder.MazeBuilt += SetExitTarget;
+            mazeBuilder.RunWhenBuilt(SetExitTarget);
+        }
+        else if (target == null)
         {
             GameObject exit = GameObject.FindWithTag("Finish");
-            if (exit != null) target = exit.transform;
+            if (exit != null)
+                target = exit.transform;
         }
 
         // The line lives on its own child object so it doesn't rotate with the player
@@ -47,6 +54,18 @@ public class GuidingThreadEffect : MonoBehaviour
         line.endColor = new Color(threadColor.r, threadColor.g, threadColor.b, 0f);
         line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         line.enabled = false;
+    }
+
+    private void SetExitTarget(MazeBuilder builtMaze)
+    {
+        if (builtMaze.Exit != null)
+            target = builtMaze.Exit.transform;
+    }
+
+    private void OnDestroy()
+    {
+        if (mazeBuilder != null)
+            mazeBuilder.MazeBuilt -= SetExitTarget;
     }
 
     private void Update()

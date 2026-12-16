@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d37d9945a058924a9a67e9ceed4b969, type: 3}
   m_Name: Floor1Settings
   m_EditorClassIdentifier: Assembly-CSharp::MazeSettings
-  width: 25
-  height: 25
+  width: 18
+  height: 18
   braidChance: 0.4
   treasureRooms: 3
   hasShop: 1
@@ -22,7 +22,7 @@ MonoBehaviour:
   enemySpawnCount: 8
   miniBossSpawnCount: 2
   enemyMinSpacing: 4
-  extraUpgradeSpots: 2
+  extraUpgradeSpots: 8
   coinSpawnCount: 15
   torchChance: 0.3
   torchMinSpacing: 2

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// Builds the maze from MazeData using modular pieces, or just someplain cubes if none get assigned),
 /// It'll then create spawn point objects for the rest of the students to use.
@@ -67,13 +68,22 @@ public class MazeBuilder : MonoBehaviour
     [SerializeField] List<RoomProfile> roomProfiles = new List<RoomProfile>();
 
     [Header("End node (the exit)")]
+    [Tooltip("Temporary test destination. Change this to the Victory scene when it exists.")]
+    [SerializeField] string exitSceneName = "TitleScreen";
     [Tooltip("Optional: a doorway or rope prefab. Leave empty for a glowing golden doorway built from cubes.")]
     [SerializeField] GameObject exitPrefab;
     [Tooltip("Place the prefab in the middle of the room (e.g. a rope from the ceiling) instead of against the back wall (a doorway).")]
     [SerializeField] bool exitAtCenter = false;
+    [Tooltip("Additional yaw adjustment after the door is aligned toward the incoming route.")]
     [SerializeField] float exitYawOffset = 0f;
     [SerializeField] Color exitColor = new Color(1f, 0.78f, 0.2f);
     [SerializeField] float exitGlow = 3f;
+
+    [Header("Exit spotlight")]
+    [SerializeField] Color exitSpotlightColor = new Color(0.55f, 0.82f, 1f);
+    [Min(0.1f)] [SerializeField] float exitSpotlightIntensity = 10f;
+    [Min(0.1f)] [SerializeField] float exitSpotlightRangeMultiplier = 3f;
+    [Range(20f, 120f)] [SerializeField] float exitSpotlightAngle = 45f;
 
     [Header("Spawn points")]
     [SerializeField] float playerSpawnHeight = 1f;
@@ -103,11 +113,25 @@ public class MazeBuilder : MonoBehaviour
     Fitted wallFit, pillarFit, floorFit;
     readonly Dictionary<GameObject, Fitted> fitCache = new Dictionary<GameObject, Fitted>();
     Material ceilingMaterial;
+    Material exitSpotlightLensMaterial;
+    Material exitSpotlightBeamMaterial;
+    Mesh exitSpotlightBeamMesh;
+    readonly List<Material> exitGlowMaterials = new List<Material>();
     int obstaclesLayer = -1;
     float wallHeight, wallThickness;
     readonly Dictionary<SpawnType, List<MazeSpawnPoint>> pointsByType = new Dictionary<SpawnType, List<MazeSpawnPoint>>();
 
     void Start() { Generate(); }
+
+    void ReturnToExitScene(MazeExit exit)
+    {
+        GameOverController.isGameOver = false;
+        TitleScreenUI.isReturningFromPause = false;
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        SceneManager.LoadScene(exitSceneName);
+    }
 
     [ContextMenu("Generate")]
     public void Generate()
@@ -128,6 +152,7 @@ public class MazeBuilder : MonoBehaviour
 
         MeasurePieces();
         Build();
+        CreateExit();
         DressRooms(seed);
         CreateSpawnPoints(MazeSpawnPlanner.Plan(Data, settings, seed, GuardCounts()));
         CreateHallways();
@@ -670,21 +695,38 @@ public class MazeBuilder : MonoBehaviour
         Vector2Int endCell = Data.EndCell;
         Vector3 center = CellToWorld(endCell);
 
-        // Wall for the doorway: the one opposite the room's entrance (any wall if there is no such)
-        
+        // Face the shortest route from the start, and place a wall-mounted door opposite that approach.
+        Vector3 approachDirection = Vector3.zero;
+        int approachDir = -1;
+        List<Vector2Int> path = Data.FindPath(Data.Start, endCell);
+        if (path.Count > 1)
+        {
+            Vector2Int approachStep = path[path.Count - 2] - endCell;
+            approachDirection = new Vector3(approachStep.x, 0f, approachStep.y);
+            for (int d = 0; d < 4; d++)
+            {
+                if (Dir.Vec[d] == approachStep)
+                {
+                    approachDir = d;
+                    break;
+                }
+            }
+        }
+
         int wallDir = -1;
+        if (approachDir >= 0 && Data.HasWall(endCell, Dir.Opposite(approachDir)))
+            wallDir = Dir.Opposite(approachDir);
         for (int d = 0; d < 4 && wallDir < 0; d++)
-            if (!Data.HasWall(endCell, d) && Data.HasWall(endCell, Dir.Opposite(d))) 
-                wallDir = Dir.Opposite(d);
-        for (int d = 0; d < 4 && wallDir < 0; d++)
-            if (Data.HasWall(endCell, d)) 
+            if (Data.HasWall(endCell, d))
                 wallDir = d;
 
         bool atCenter = exitAtCenter || wallDir < 0;
 
         Vector3 outward = wallDir >= 0 ? new Vector3(Dir.Vec[wallDir].x, 0f, Dir.Vec[wallDir].y) : Vector3.back;
         Vector3 pos = atCenter ? center : center + outward * (cellSize * 0.5f - wallThickness * 0.5f - 0.15f);
-        Quaternion facing = atCenter ? Quaternion.identity : Quaternion.LookRotation(-outward); // faces into the room
+        Quaternion facing = atCenter && approachDirection.sqrMagnitude > 0f
+            ? Quaternion.LookRotation(approachDirection)
+            : wallDir >= 0 ? Quaternion.LookRotation(-outward) : Quaternion.identity;
 
         var root = new GameObject("Exit").transform;
         root.SetParent(transform, false);
@@ -694,6 +736,7 @@ public class MazeBuilder : MonoBehaviour
             Fitted fit = GetFit(exitPrefab);
             float yaw = facing.eulerAngles.y + exitYawOffset;
             GameObject go = fit != null ? PlaceFitted(fit, exitPrefab.name, pos, yaw, Vector3.one) : Instantiate(exitPrefab, pos, Quaternion.Euler(0f, yaw, 0f));
+            ApplyExitGlow(go);
             go.transform.SetParent(root);
         }
         else
@@ -701,7 +744,15 @@ public class MazeBuilder : MonoBehaviour
             BuildPlaceholderDoorway(root, pos, facing);
         }
 
-        AddLight(root, center + Vector3.up * (wallHeight - 0.8f), exitColor, cellSize * 2.5f, roomLightIntensity + 1f, "ExitLight");
+        Vector3 spotlightPosition = pos + Vector3.up * (wallHeight - 0.15f);
+        Vector3 spotlightTarget = pos + facing * Vector3.forward * Mathf.Min(cellSize * 0.25f, 1.25f) + Vector3.up * 0.04f;
+        Light spotlight = AddSpotlight(root, spotlightPosition, spotlightTarget,
+                                       exitSpotlightColor,
+                                       cellSize * exitSpotlightRangeMultiplier,
+                                       exitSpotlightIntensity, exitSpotlightAngle, "ExitSpotlight");
+        CreateExitSpotlightLens(root, spotlightPosition);
+        CreateExitSpotlightBeam(root, spotlightPosition, spotlightTarget);
+        Debug.Log($"Exit spotlight spawned (intensity {spotlight.intensity:F1}, range {spotlight.range:F1}).", spotlight);
 
         // Trigger: just in front of the doorway (or around the rope), not the whole room
         var trig = new GameObject("ExitTrigger");
@@ -721,6 +772,7 @@ public class MazeBuilder : MonoBehaviour
             box.size = new Vector3(cellSize * 0.45f, wallHeight, 1.6f);
         }
         Exit = trig.AddComponent<MazeExit>();
+        Exit.PlayerReached += ReturnToExitScene;
     }
 
     /// A glowing golden doorway made of cubes, so the End node reads as "the exit" before any art exists.
@@ -947,6 +999,146 @@ public class MazeBuilder : MonoBehaviour
         l.shadows = LightShadows.None; // shadows on many point lights get expensive fast
     }
 
+    static Light AddSpotlight(Transform parent, Vector3 worldPos, Vector3 target, Color color, float range,
+                              float intensity, float angle, string name)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent);
+        go.transform.SetPositionAndRotation(worldPos, Quaternion.LookRotation(target - worldPos));
+        var light = go.AddComponent<Light>();
+        light.type = LightType.Spot;
+        light.color = color;
+        light.range = range;
+        light.intensity = intensity;
+        light.spotAngle = angle;
+        light.shadows = LightShadows.None;
+        return light;
+    }
+
+    void CreateExitSpotlightLens(Transform parent, Vector3 worldPos)
+    {
+        GameObject lens = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        lens.name = "ExitSpotlightLens";
+        lens.transform.SetParent(parent);
+        lens.transform.SetPositionAndRotation(worldPos, Quaternion.identity);
+        lens.transform.localScale = Vector3.one * 0.28f;
+
+        Renderer renderer = lens.GetComponent<Renderer>();
+        if (exitSpotlightLensMaterial == null)
+        {
+            Material template = floorMaterial != null ? floorMaterial : wallMaterial;
+            if (template == null) template = renderer.sharedMaterial;
+
+            Color lensColor = Color.Lerp(exitSpotlightColor, Color.white, 0.25f);
+            exitSpotlightLensMaterial = FlatMaterial(template, lensColor, lensColor * (exitGlow + 2f));
+        }
+        renderer.sharedMaterial = exitSpotlightLensMaterial;
+        RemoveCollider(lens);
+    }
+
+    void ApplyExitGlow(GameObject exitObject)
+    {
+        foreach (Renderer renderer in exitObject.GetComponentsInChildren<Renderer>())
+        {
+            Material[] materials = renderer.sharedMaterials;
+            bool changed = false;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                Material source = materials[i];
+                if (source == null || !source.HasProperty("_EmissionColor")) continue;
+
+                Material glowingMaterial = new Material(source);
+                glowingMaterial.name = source.name + " (Exit Glow)";
+                glowingMaterial.EnableKeyword("_EMISSION");
+                glowingMaterial.SetColor("_EmissionColor", exitColor * exitGlow);
+                materials[i] = glowingMaterial;
+                exitGlowMaterials.Add(glowingMaterial);
+                changed = true;
+            }
+
+            if (changed)
+                renderer.sharedMaterials = materials;
+        }
+    }
+
+    void CreateExitSpotlightBeam(Transform parent, Vector3 worldPos, Vector3 target)
+    {
+        Vector3 direction = target - worldPos;
+        float length = direction.magnitude;
+        if (length <= 0.01f) return;
+
+        GameObject beam = new GameObject("ExitSpotlightBeam");
+        beam.transform.SetParent(parent, false);
+        beam.transform.SetPositionAndRotation(worldPos, Quaternion.FromToRotation(Vector3.up, direction));
+
+        const int segments = 32;
+        float radius = length * Mathf.Tan(exitSpotlightAngle * 0.5f * Mathf.Deg2Rad);
+        var vertices = new Vector3[segments + 2];
+        vertices[0] = Vector3.zero;
+        vertices[segments + 1] = new Vector3(0f, length, 0f);
+        for (int i = 0; i < segments; i++)
+        {
+            float angle = i * Mathf.PI * 2f / segments;
+            vertices[i + 1] = new Vector3(Mathf.Cos(angle) * radius, length, Mathf.Sin(angle) * radius);
+        }
+
+        var triangles = new int[segments * 6];
+        for (int i = 0; i < segments; i++)
+        {
+            int current = i + 1;
+            int next = (i + 1) % segments + 1;
+            int side = i * 3;
+            triangles[side] = 0;
+            triangles[side + 1] = current;
+            triangles[side + 2] = next;
+            int baseIndex = segments * 3 + side;
+            triangles[baseIndex] = segments + 1;
+            triangles[baseIndex + 1] = next;
+            triangles[baseIndex + 2] = current;
+        }
+
+        exitSpotlightBeamMesh = new Mesh { name = "ExitSpotlightBeamMesh" };
+        exitSpotlightBeamMesh.vertices = vertices;
+        exitSpotlightBeamMesh.triangles = triangles;
+        exitSpotlightBeamMesh.RecalculateNormals();
+        beam.AddComponent<MeshFilter>().sharedMesh = exitSpotlightBeamMesh;
+        var renderer = beam.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = GetExitSpotlightBeamMaterial();
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+    }
+
+    Material GetExitSpotlightBeamMaterial()
+    {
+        if (exitSpotlightBeamMaterial != null) return exitSpotlightBeamMaterial;
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (shader == null) shader = Shader.Find("Sprites/Default");
+        exitSpotlightBeamMaterial = new Material(shader);
+        Color beamColor = exitSpotlightColor;
+        beamColor.a = 0.2f;
+        if (exitSpotlightBeamMaterial.HasProperty("_BaseColor"))
+            exitSpotlightBeamMaterial.SetColor("_BaseColor", beamColor);
+        if (exitSpotlightBeamMaterial.HasProperty("_Color"))
+            exitSpotlightBeamMaterial.SetColor("_Color", beamColor);
+        if (exitSpotlightBeamMaterial.HasProperty("_Surface"))
+            exitSpotlightBeamMaterial.SetFloat("_Surface", 1f);
+        if (exitSpotlightBeamMaterial.HasProperty("_Blend"))
+            exitSpotlightBeamMaterial.SetFloat("_Blend", 2f);
+        if (exitSpotlightBeamMaterial.HasProperty("_SrcBlend"))
+            exitSpotlightBeamMaterial.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        if (exitSpotlightBeamMaterial.HasProperty("_DstBlend"))
+            exitSpotlightBeamMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+        if (exitSpotlightBeamMaterial.HasProperty("_ZWrite"))
+            exitSpotlightBeamMaterial.SetFloat("_ZWrite", 0f);
+        if (exitSpotlightBeamMaterial.HasProperty("_Cull"))
+            exitSpotlightBeamMaterial.SetFloat("_Cull", 0f);
+        exitSpotlightBeamMaterial.SetOverrideTag("RenderType", "Transparent");
+        exitSpotlightBeamMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        exitSpotlightBeamMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        return exitSpotlightBeamMaterial;
+    }
+
     static void Tint(GameObject go, Color c)
     {
         if (c == Color.clear) return;
@@ -971,6 +1163,26 @@ public class MazeBuilder : MonoBehaviour
     {
         IsBuilt = false;
         pointsByType.Clear();
+        if (exitSpotlightLensMaterial != null)
+        {
+            if (Application.isPlaying) Destroy(exitSpotlightLensMaterial); else DestroyImmediate(exitSpotlightLensMaterial);
+            exitSpotlightLensMaterial = null;
+        }
+        if (exitSpotlightBeamMaterial != null)
+        {
+            if (Application.isPlaying) Destroy(exitSpotlightBeamMaterial); else DestroyImmediate(exitSpotlightBeamMaterial);
+            exitSpotlightBeamMaterial = null;
+        }
+        if (exitSpotlightBeamMesh != null)
+        {
+            if (Application.isPlaying) Destroy(exitSpotlightBeamMesh); else DestroyImmediate(exitSpotlightBeamMesh);
+            exitSpotlightBeamMesh = null;
+        }
+        foreach (Material material in exitGlowMaterials)
+        {
+            if (Application.isPlaying) Destroy(material); else DestroyImmediate(material);
+        }
+        exitGlowMaterials.Clear();
         if (ceilingMaterial != null)
         {
             if (Application.isPlaying) Destroy(ceilingMaterial); else DestroyImmediate(ceilingMaterial);
