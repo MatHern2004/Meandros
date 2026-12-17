@@ -909,8 +909,9 @@ MonoBehaviour:
   gameplaySceneName: TitleScreen
   titleSceneName: TitleScreen
   playButtonText: {fileID: 737297513}
-  enterLabel: EntEr
+  enterLabel: TITLE SCREEN
   resumeLabel: RESUME
+  defaultButtonLabel: TITLE SCREEN
 --- !u!114 &855381086
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -927,8 +928,8 @@ MonoBehaviour:
   titleCanvasGroup: {fileID: 2075386619}
   slamStartScale: 3.2
   slamPeakScale: 1.35
-  slamDuration: 1.8
-  shrinkDuration: 3.5
+  slamDuration: 2
+  shrinkDuration: 2
   shakeContainer: {fileID: 2075386616}
   shakeMagnitude: 0
   shakeDuration: 0
@@ -940,7 +941,7 @@ MonoBehaviour:
   - {fileID: 415936901}
   - {fileID: 278540321}
   fadeDelayAfterSlam: 0.1
-  fadeDuration: 1.5
+  fadeDuration: 0.5
 --- !u!82 &855381087
 AudioSource:
   m_ObjectHideFlags: 0
