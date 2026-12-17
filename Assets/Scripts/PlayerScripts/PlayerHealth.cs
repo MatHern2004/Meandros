@@ -7,6 +7,7 @@ public class PlayerHealth : MonoBehaviour
 
     // Player Health Points
     [SerializeField] private int Health = 100;
+    [SerializeField] private int baseMaxHealth = 100;
     // Damage taken from a weaker enemy
     [SerializeField] private int weakDamage = 10;
     // Damage taken from a normal enemy
@@ -44,14 +45,47 @@ public class PlayerHealth : MonoBehaviour
     // Corutine to run the statement for a certain number of times
     private Coroutine fadeRoutine;
     private bool isDead = false;
+    private PlayerUpgrades upgrades;
+    private int lastMaxHealth;
 
     private void Start()
     {
+        upgrades = GetComponent<PlayerUpgrades>();
+        lastMaxHealth = GetMaxHealth();
+
         if (hud == null)
             hud = FindAnyObjectByType<PlayerHUDController>();
 
         if (hud != null)
-            hud.UpdateHealth(Health, 100f);
+            hud.UpdateHealth(Health, lastMaxHealth);
+    }
+
+    private void Update()
+    {
+        if (isDead || upgrades == null) return;
+
+        int currentMax = GetMaxHealth();
+        if (currentMax != lastMaxHealth)
+        {
+            int diff = currentMax - lastMaxHealth;
+            lastMaxHealth = currentMax;
+
+            if (diff > 0)
+                Health += diff;
+
+            Health = Mathf.Clamp(Health, 1, currentMax);
+
+            if (hud == null)
+                hud = FindAnyObjectByType<PlayerHUDController>();
+            if (hud != null)
+                hud.UpdateHealth(Health, currentMax);
+        }
+    }
+
+    private int GetMaxHealth()
+    {
+        float bonus = upgrades != null ? upgrades.GetTotal(UpgradeType.MaxHealth) : 0f;
+        return Mathf.Max(1, Mathf.RoundToInt(baseMaxHealth + bonus));
     }
 
     // Function used for when the player takes damage
@@ -59,8 +93,12 @@ public class PlayerHealth : MonoBehaviour
     {
         if (isDead) return;
 
+        float reduction = upgrades != null ? upgrades.GetTotal(UpgradeType.DamageReduction) : 0f;
+        reduction = Mathf.Clamp(reduction, -1f, 0.9f);
+        int finalDamage = Mathf.Max(1, Mathf.RoundToInt(damage * (1f - reduction)));
+
         // Reduce the damage of the player by how much damage they take
-        Health -= damage;
+        Health -= finalDamage;
         if (Health < 0)
             Health = 0;
 
@@ -79,7 +117,7 @@ public class PlayerHealth : MonoBehaviour
         if (hud == null)
             hud = FindAnyObjectByType<PlayerHUDController>();
         if (hud != null)
-            hud.UpdateHealth(Health, 100f);
+            hud.UpdateHealth(Health, GetMaxHealth());
 
         if (Health <= 0)
         {
