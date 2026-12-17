@@ -68,8 +68,8 @@ public class MazeBuilder : MonoBehaviour
     [SerializeField] List<RoomProfile> roomProfiles = new List<RoomProfile>();
 
     [Header("End node (the exit)")]
-    [Tooltip("Temporary test destination. Change this to the Victory scene when it exists.")]
-    [SerializeField] string exitSceneName = "TitleScreen";
+    [Tooltip("Scene loaded when the player reaches the exit.")]
+    [SerializeField] string exitSceneName = "WinScreen";
     [Tooltip("Optional: a doorway or rope prefab. Leave empty for a glowing golden doorway built from cubes.")]
     [SerializeField] GameObject exitPrefab;
     [Tooltip("Place the prefab in the middle of the room (e.g. a rope from the ceiling) instead of against the back wall (a doorway).")]

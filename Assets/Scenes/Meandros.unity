@@ -17,7 +17,7 @@ RenderSettings:
   m_Fog: 1
   m_FogColor: {r: 0.039215688, g: 0.043137256, b: 0.050980393, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.1
+  m_FogDensity: 0.075
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
   m_AmbientSkyColor: {r: 0.19965369, g: 0.19965369, b: 0.21074556, a: 1}
@@ -730,7 +730,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 36ee619860b53c148abda7019f5131df, type: 2}
   - {fileID: 11400000, guid: 7d93dabdcd097194fb4779f51089e984, type: 2}
   - {fileID: 11400000, guid: 84c6ee59504c8dd48ba934329aa512e2, type: 2}
-  exitSceneName: TitleScreen
+  exitSceneName: WinScreen
   exitPrefab: {fileID: 919132149155446097, guid: 32e99c996c8f70d42aa0c675bbc587a1, type: 3}
   exitAtCenter: 1
   exitYawOffset: 0

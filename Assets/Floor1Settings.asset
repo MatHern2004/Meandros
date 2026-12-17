@@ -16,15 +16,15 @@ MonoBehaviour:
   height: 18
   braidChance: 0.4
   treasureRooms: 3
-  hasShop: 1
+  hasShop: 0
   minSpecialSpacing: 5
   minEnemySpawnDistance: 10
-  enemySpawnCount: 8
+  enemySpawnCount: 7
   miniBossSpawnCount: 2
   enemyMinSpacing: 4
   extraUpgradeSpots: 8
   coinSpawnCount: 15
-  torchChance: 0.3
+  torchChance: 0.4
   torchMinSpacing: 2
   hallwayCountMin: 2
   hallwayCountMax: 3
