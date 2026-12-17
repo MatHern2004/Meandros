@@ -13,8 +13,9 @@ public class TitleScreenUI : MonoBehaviour
 
     [Header("UI References")]
     [SerializeField] private TMP_Text playButtonText;
-    [SerializeField] private string enterLabel = "ENTER";
+    [SerializeField] private string enterLabel = "TITLE SCREEN";
     [SerializeField] private string resumeLabel = "RESUME";
+    [SerializeField] private string defaultButtonLabel = "ENTER";
 
     private void OnEnable()
     {
