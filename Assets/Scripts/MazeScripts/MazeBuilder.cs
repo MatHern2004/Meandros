@@ -402,7 +402,18 @@ public class MazeBuilder : MonoBehaviour
 
     void SpawnPlayer()
     {
-        if (playerToSpawn == null) return;
+        if (playerToSpawn == null)
+        {
+            PlayerController player = FindFirstObjectByType<PlayerController>();
+            if (player != null)
+                playerToSpawn = player.transform;
+        }
+
+        if (playerToSpawn == null)
+        {
+            Debug.LogError("Maze cannot place the player because no PlayerController was found or assigned.", this);
+            return;
+        }
 
         MazeSpawnPoint playerStart = GetFirst(SpawnType.PlayerStart);
         if (playerStart == null)
@@ -411,7 +422,15 @@ public class MazeBuilder : MonoBehaviour
             return;
         }
 
+        CharacterController controller = playerToSpawn.GetComponent<CharacterController>();
+        bool wasControllerEnabled = controller != null && controller.enabled;
+        if (controller != null)
+            controller.enabled = false;
+
         playerToSpawn.SetPositionAndRotation(playerStart.transform.position, playerStart.transform.rotation);
+
+        if (controller != null)
+            controller.enabled = wasControllerEnabled;
     }
 
     void CreateSpawnPoints(List<SpawnPointInfo> infos)

@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d37d9945a058924a9a67e9ceed4b969, type: 3}
   m_Name: Floor1Settings
   m_EditorClassIdentifier: Assembly-CSharp::MazeSettings
-  width: 18
-  height: 18
+  width: 10
+  height: 10
   braidChance: 0.4
-  treasureRooms: 3
+  treasureRooms: 2
   hasShop: 0
   minSpecialSpacing: 5
   minEnemySpawnDistance: 10

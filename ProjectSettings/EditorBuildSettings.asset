@@ -5,15 +5,15 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Labyrinth.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
-    path: Assets/Scenes/Meandros.unity
-    guid: a4518c9619b9a0b418ca75585b72489a
-  - enabled: 1
     path: Assets/Scenes/TitleScreen.unity
     guid: 16539b412c3c0ca4b9eeb5d1a4a7cd57
+  - enabled: 1
+    path: Assets/Scenes/Meandros.unity
+    guid: a4518c9619b9a0b418ca75585b72489a
   - enabled: 1
     path: Assets/Scenes/WinScreen.unity
     guid: 30483ac42219c43078b5422f498bf0ac

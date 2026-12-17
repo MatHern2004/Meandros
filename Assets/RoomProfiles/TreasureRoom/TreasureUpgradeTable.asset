@@ -15,6 +15,4 @@ MonoBehaviour:
   upgrades:
   - {fileID: 11400000, guid: 04b50291f11c3e24eaed581da09911aa, type: 2}
   - {fileID: 11400000, guid: f1e3927015630ca419fff2f14ef3596f, type: 2}
-  - {fileID: 11400000, guid: db73ea73931a94347a7c59e3e8b20a49, type: 2}
-  - {fileID: 11400000, guid: db73ea73931a94347a7c59e3e8b20a49, type: 2}
   curses: []
