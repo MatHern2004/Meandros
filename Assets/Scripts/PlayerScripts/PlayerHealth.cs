@@ -6,7 +6,7 @@ public class PlayerHealth : MonoBehaviour
 {
 
     // Player Health Points
-    [SerializeField] private int Health = 100;
+    [SerializeField] private float Health = 100;
     // Damage taken from a weaker enemy
     [SerializeField] private int weakDamage = 10;
     // Damage taken from a normal enemy
@@ -44,6 +44,10 @@ public class PlayerHealth : MonoBehaviour
     // Corutine to run the statement for a certain number of times
     private Coroutine fadeRoutine;
     private bool isDead = false;
+    // Float value for the resistance level
+    private float resistance = 0.0f;
+    // For activating the resistance
+    private bool resistanceActicated = false;
 
     private void Start()
     {
@@ -55,9 +59,25 @@ public class PlayerHealth : MonoBehaviour
     }
 
     // Function used for when the player takes damage
-    public void TakeDamage(int damage)
+    public void TakeDamage(float damage)
     {
         if (isDead) return;
+
+        switch (resistance)
+        {
+            case 1:
+                damage = damage - damage * 0.1f;
+                break;
+            case 2:
+                damage = damage - damage * 0.2f;
+                break;
+            case 3: 
+                damage = damage - damage * 0.3f;
+                break;
+            default:
+                Debug.Log("This shouldn't appear, else an error has occurred.");
+                break;
+        }
 
         // Reduce the damage of the player by how much damage they take
         Health -= damage;
@@ -147,5 +167,17 @@ public class PlayerHealth : MonoBehaviour
         Color c = healthImpact.color;
         c.a = a;
         healthImpact.color = c;
+    }
+
+    // Return the setResistanceLevel and allow other scripts to use it
+    public void setResistance(float resistanceLevel)
+    {
+        resistance = resistanceLevel;
+    }
+
+    // Boolean to set resistance
+    public void setResistanceBool(bool resBool)
+    {
+        resistanceActicated = resBool;
     }
 }

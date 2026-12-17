@@ -608,6 +608,8 @@ GameObject:
   - component: {fileID: 928585650}
   - component: {fileID: 928585649}
   - component: {fileID: 928585654}
+  - component: {fileID: 928585655}
+  - component: {fileID: 928585656}
   m_Layer: 0
   m_Name: FirstPersonPlayer
   m_TagString: Player
@@ -835,6 +837,50 @@ MonoBehaviour:
   curseColor: {r: 0.9, g: 0.1, b: 0.1, a: 1}
   curseFlickerSpeed: 8
   trailMaterial: {fileID: 2100000, guid: 51f302a331a184a4cad5ae72cfbf5f45, type: 2}
+--- !u!114 &928585655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928585643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 432d7d68c0ddfe940b7fb32873dbfbac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  minimumResitance: 0
+  maximumResistance: 3
+  data: {fileID: 928585656}
+--- !u!114 &928585656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928585643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf70667a9ac77f4498959cda9092b81, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  Health: 100
+  weakDamage: 10
+  normalDamage: 25
+  heavyDamge: 40
+  smallHealing: 25
+  nomralHealing: 50
+  largeHealing: 75
+  hurtSounds: []
+  swordHit: {fileID: 0}
+  criticalDamage: {fileID: 0}
+  smallHeal: {fileID: 0}
+  bigHeal: {fileID: 0}
+  hud: {fileID: 0}
+  healthImpact: {fileID: 0}
+  hitAlpha: 0.7
+  holdTime: 0.3
+  fadeTime: 1.5
 --- !u!1 &1229218223
 GameObject:
   m_ObjectHideFlags: 0
